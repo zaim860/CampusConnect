@@ -1,0 +1,10 @@
+.register-page .auth-card {
+	max-width: 480px;
+	border-top: 4px solid var(--teal);
+}
+
+.register-page #password-hint {
+	margin: -8px 0 8px;
+	color: var(--dark-grey);
+	font-size: 0.875rem;
+}

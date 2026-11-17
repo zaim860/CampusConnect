@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CampusConnect | Menu</title>
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pages/foodMenu.css">
+<link rel="stylesheet" href="css/pages/profile.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- Navigation Bar-->
+<div id="sidebar-container"></div>
+
+<main class="main-content">
+
+    <!-- BLUE TOP BAR (styles from profile.css) -->
+    <div class="profile-hero" style="padding-bottom: 30px;">
+        <div class="hero-top-bar" style="margin-bottom: 0;">
+
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2>Food Menu</h2>
+            </div>
+
+            <div class="hero-icons">
+                <a href="/cart.html"><i class="fa-solid fa-cart-shopping"></i></a>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="page-header">
+
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 8px;">
+                <a href="foodStalls.html" aria-label="Back to Food Stalls"
+                   style="color: inherit; text-decoration: none; font-size: 22px; flex-shrink: 0;">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <h1 id="stallName" style="margin: 0;">Loading...</h1>
+            </div>
+
+            <p id="stallDescription">Please wait a moment.</p>
+
+        </div>
+
+
+        <!-- Search Bar -->
+        <div class="search-box">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="🔍 Search for food..."
+            >
+        </div>
+
+
+        <hr class="filter-divider">
+
+
+        <!-- Food Categories -->
+        <h2 class="section-title">Browse Food Categories</h2>
+
+        <div class="category-list" id="categoryList">
+            <p class="loading-text">Loading categories...</p>
+        </div>
+
+
+        <!-- Menu cards -->
+        <div class="menu-heading">
+            <h2>Food Menu</h2>
+            <span class="menu-count" id="menuCount">Loading...</span>
+        </div>
+
+        <div class="menu-container">
+            <div class="menu-grid" id="menuGrid">
+                <div class="no-results">
+                    <h3>Loading menu...</h3>
+                    <p>Please wait a moment.</p>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- end .container -->
+
+</main>
+
+
+<!-- Food Popup -->
+<div class="modal-overlay" id="foodModal">
+
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalFoodName">
+
+        <button class="modal-close" id="modalCloseBtn" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Left: image -->
+        <div class="modal-image">
+            <img id="modalFoodImage" src="" alt="">
+        </div>
+
+        <!-- Right: details -->
+        <div class="modal-content">
+
+            <div class="modal-tags">
+                <span class="modal-tag category" id="modalFoodCategory"></span>
+                <span class="modal-tag available">
+                    <i class="fa-solid fa-circle-check"></i> Available
+                </span>
+            </div>
+
+            <h2 id="modalFoodName"></h2>
+
+            <p class="modal-stall">
+                <i class="fa-solid fa-store"></i>
+                <span id="modalStallName"></span>
+            </p>
+
+            <div class="modal-price" id="modalFoodPrice"></div>
+
+            <hr class="modal-divider">
+
+            <p class="modal-label">About this dish</p>
+
+            <p class="modal-description" id="modalFoodDescription"></p>
+
+            <!-- Order box -->
+            <div class="modal-order">
+
+                <div class="modal-order-row">
+
+                    <span class="modal-order-label">Quantity</span>
+
+                    <div class="qty-stepper">
+
+                        <button type="button" id="qtyMinusBtn" aria-label="Decrease quantity">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+
+                        <input
+                            type="number"
+                            id="modalQuantity"
+                            value="1"
+                            min="1"
+                            max="20"
+                            aria-label="Quantity"
+                        >
+
+                        <button type="button" id="qtyPlusBtn" aria-label="Increase quantity">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-order-row">
+                    <span class="modal-order-label">Total</span>
+                    <span class="modal-total" id="modalTotal">$0.00</span>
+                </div>
+
+                <button class="modal-add-btn" id="modalAddCartBtn">
+                    <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="js/components/navbar.js"></script>
+<script src="js/pages/foodMenus.js"></script>
+
+</body>
+</html>

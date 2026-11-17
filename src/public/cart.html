@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Connect - My Cart</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/pages/cart.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+
+    <main class="main-content">
+        <div class="cart-header-banner">
+            <button class="icon-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <h2>Checkout Cart</h2>
+        </div>
+
+        <div class="cart-layout">
+            <!-- LEFT: MAIN CART -->
+            <div class="cart-main">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;"><input type="checkbox" id="select-all"></th>
+                            <th style="width: 40%;">Item Details</th>
+                            <th style="width: 15%; text-align: center;">Unit Price</th>
+                            <th style="width: 15%; text-align: center;">Quantity</th>
+                            <th style="width: 15%; text-align: right; padding-right: 20px;">Subtotal</th>
+                            <th style="width: 10%; text-align: center;">Action</th> 
+                        </tr>
+                    </thead>
+                    <tbody id="cart-table-body">
+                        <!-- Rendered by JS -->
+                    </tbody>
+                </table>
+                
+                <h3 style="margin-top: 40px; color: var(--deep-navy);">You Might Also Like</h3>
+                <div class="suggestions-grid" id="suggestions-container">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- RIGHT: STICKY SUMMARY -->
+            <div class="cart-sidebar">
+                <h3 style="border-bottom: 1px solid #eee; padding-bottom: 15px;">Order Summary</h3>
+                
+                <div class="promo-box">
+                    <input type="text" placeholder="Enter promo code">
+                    <button>Apply</button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 20px; font-size: 14px; color: #666;">
+                    <span>Selected Items</span>
+                    <span id="total-quantity">0</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 20px; font-weight: bold; color: var(--deep-navy);">
+                    <span>Total</span>
+                    <span style="color: var(--teal);">$<span id="total-price">0.00</span></span>
+                </div>
+
+                <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Payment</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/components/navbar.js"></script>
+    <script src="js/pages/cart.js"></script>
+</body>
+</html>

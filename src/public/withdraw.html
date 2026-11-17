@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw Funds</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/withdraw.css">
+  </head>
+  <body>
+    <div class="withdraw-container">
+      <a href="/" class="nav-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+
+      <h1><i class="fa-solid fa-money-bill-transfer" style="color: #dc3545;"></i> Withdraw Wallet Funds</h1>
+      <p>Withdraw balance from your student budget wallet via Stripe card refund.</p>
+
+      <!-- Warning if no prior Stripe top-up exists -->
+      <div id="noDepositWarning" class="alert alert-warning" style="display: none;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <strong>No Stripe Deposit Found:</strong> Stripe can only issue a refund back to a card that was previously charged. Please make at least one deposit on the <a href="/topup.html" style="color: #007bff; font-weight: bold;">Top Up page</a> before withdrawing.
+      </div>
+
+      
+      <div id="errorAlert" class="alert alert-danger" style="display: none;"></div>
+
+      <!-- Current Wallet Summary -->
+      <div class="wallet-box">
+        <div>
+          <div class="wallet-balance-title">Available Wallet Balance</div>
+          <div class="wallet-balance-amount">$<span id="currentBalance">0.00</span> <span id="currencyBadge">SGD</span></div>
+          <div class="projected-text">Remaining Balance after Withdrawal: <strong>$<span id="projectedBalance">0.00</span></strong></div>
+          <div id="refundableBadge" style="font-size: 12px; color: #666; margin-top: 4px;"></div>
+        </div>
+        <div style="font-size: 38px; color: #dc3545;">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+      </div>
+
+      <!-- Withdrawal Form -->
+      <form id="withdrawForm">
+        <div class="form-group">
+          <label>Quick Preset Amounts:</label>
+          <div class="preset-buttons">
+            <button type="button" class="preset-btn" data-amount="10">$10</button>
+            <button type="button" class="preset-btn" data-amount="25">$25</button>
+            <button type="button" class="preset-btn" data-amount="50">$50</button>
+            <button type="button" class="preset-btn" id="maxBtn">Max All</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="withdrawAmountInput">Withdrawal Amount:</label>
+          <div class="input-with-symbol">
+            <span class="currency-symbol">$</span>
+            <input
+              type="number"
+              id="withdrawAmountInput"
+              name="amount"
+              min="1.00"
+              step="any"
+              value="10.00"
+              required
+            />
+          </div>
+          <div class="range-hint">Enter any amount from $1.00 up to your available balance.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="withdrawReason">Withdrawal Note / Reason (Optional):</label>
+          <input type="text" id="withdrawReason" placeholder="e.g. Unused budget refund" />
+        </div>
+
+        <div class="button-row">
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <i class="fa-solid fa-arrow-down"></i>
+            <span id="btnText">Confirm Withdrawal ($10.00 SGD)</span>
+          </button>
+          <a href="/withdraw-cancel.html" class="cancel-btn">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      let currentBalance = 0.00;
+      let activeCurrency = 'SGD';
+      let hasStripeDeposit = false;
+      let maxRefundable = 0.00;
+
+      const withdrawInput = document.getElementById('withdrawAmountInput');
+      const presetBtns = document.querySelectorAll('.preset-btn:not(#maxBtn)');
+      const maxBtn = document.getElementById('maxBtn');
+      const currentBalanceEl = document.getElementById('currentBalance');
+      const projectedBalanceEl = document.getElementById('projectedBalance');
+      const currencyBadgeEl = document.getElementById('currencyBadge');
+      const refundableBadgeEl = document.getElementById('refundableBadge');
+      const btnText = document.getElementById('btnText');
+      const submitBtn = document.getElementById('submitBtn');
+      const errorAlert = document.getElementById('errorAlert');
+      const noDepositWarning = document.getElementById('noDepositWarning');
+
+      // Automatically resolves the logged-in member's ID
+      function getAuthenticatedMemberId() {
+        return (
+          window.loggedInMemberId ||
+          localStorage.getItem('member_id') ||
+          sessionStorage.getItem('member_id') ||
+          1
+        );
+      }
+
+      function updateProjection() {
+        const withdrawAmt = parseFloat(withdrawInput.value) || 0;
+        const projected = Math.max(0, currentBalance - withdrawAmt);
+        projectedBalanceEl.textContent = projected.toFixed(2);
+        btnText.textContent = `Confirm Withdrawal ($${withdrawAmt.toFixed(2)} ${activeCurrency})`;
+
+        // Validate limits
+        if (withdrawAmt > currentBalance) {
+          errorAlert.style.display = 'block';
+          errorAlert.textContent = `Cannot withdraw more than your available balance ($${currentBalance.toFixed(2)} ${activeCurrency}).`;
+          submitBtn.disabled = true;
+        } else if (withdrawAmt < 1.0) {
+          errorAlert.style.display = 'block';
+          errorAlert.textContent = 'Minimum withdrawal amount is $1.00.';
+          submitBtn.disabled = true;
+        } else {
+          errorAlert.style.display = 'none';
+          submitBtn.disabled = false;
+        }
+      }
+
+      // Handle preset clicks
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          maxBtn.classList.remove('active');
+          btn.classList.add('active');
+          const amt = Math.min(currentBalance, parseFloat(btn.getAttribute('data-amount')) || 10);
+          withdrawInput.value = amt.toFixed(2);
+          updateProjection();
+        });
+      });
+
+      maxBtn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.classList.remove('active'));
+        maxBtn.classList.add('active');
+        withdrawInput.value = currentBalance.toFixed(2);
+        updateProjection();
+      });
+
+      // Handle manual input change
+      withdrawInput.addEventListener('input', () => {
+        presetBtns.forEach(b => b.classList.remove('active'));
+        maxBtn.classList.remove('active');
+        updateProjection();
+      });
+
+      // Load Wallet Balance
+      async function loadWalletData() {
+        const memberId = getAuthenticatedMemberId();
+        try {
+          // Fetch currency config
+          const configRes = await fetch('/wallet/config');
+          const config = await configRes.json();
+          if (config.currency) {
+            activeCurrency = config.currency;
+            currencyBadgeEl.textContent = activeCurrency;
+          }
+
+          // Fetch current wallet balance & deposit info
+          const walletRes = await fetch(`/wallet/${memberId}`);
+          if (walletRes.ok) {
+            const wallet = await walletRes.json();
+            currentBalance = parseFloat(wallet.wallet_balance) || 0;
+            currentBalanceEl.textContent = currentBalance.toFixed(2);
+            hasStripeDeposit = Boolean(wallet.hasStripeDeposit);
+            maxRefundable = parseFloat(wallet.latestDepositAmount) || 0;
+
+            if (!hasStripeDeposit) {
+              noDepositWarning.style.display = 'block';
+              refundableBadgeEl.innerHTML = '<span style="color: #dc3545;"><i class="fa-solid fa-circle-exclamation"></i> No Stripe deposit found yet</span>';
+            } else {
+              noDepositWarning.style.display = 'none';
+              refundableBadgeEl.innerHTML = `<span style="color: #28a745;"><i class="fa-solid fa-circle-check"></i> Latest Stripe deposit: $${maxRefundable.toFixed(2)} ${activeCurrency}</span>`;
+            }
+
+            // Default withdraw input to $10 or current balance if less
+            const defaultAmt = currentBalance >= 10 ? 10.00 : (currentBalance >= 1 ? currentBalance : 1.00);
+            withdrawInput.value = defaultAmt.toFixed(2);
+            withdrawInput.max = currentBalance.toFixed(2);
+            updateProjection();
+          }
+        } catch (err) {
+          console.error('Failed to load wallet data:', err);
+        }
+      }
+
+      loadWalletData();
+
+      // Submit Withdrawal
+      document.getElementById('withdrawForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const amount = parseFloat(withdrawInput.value);
+
+        if (isNaN(amount) || amount < 1.0) {
+          alert('Minimum withdrawal amount is $1.00');
+          return;
+        }
+        if (amount > currentBalance) {
+          alert('Withdrawal amount exceeds your available balance.');
+          return;
+        }
+
+        const memberId = getAuthenticatedMemberId();
+        const description = document.getElementById('withdrawReason').value.trim();
+
+        submitBtn.disabled = true;
+        btnText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing Refund via Stripe...';
+
+        try {
+          const res = await fetch('/wallet/withdraw', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount, memberId, description }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            // Save withdrawal receipt into sessionStorage for the success screen
+            sessionStorage.setItem('last_withdrawal', JSON.stringify({
+              amount: data.amount,
+              currency: data.currency,
+              newBalance: data.wallet.wallet_balance,
+              refundId: data.refundId || 'N/A',
+              date: new Date().toLocaleString(),
+            }));
+
+            window.location.href = '/withdraw-success.html';
+          } else {
+            errorAlert.style.display = 'block';
+            errorAlert.textContent = data.error || 'Failed to process withdrawal.';
+            submitBtn.disabled = false;
+            updateProjection();
+          }
+        } catch (err) {
+          console.error(err);
+          errorAlert.style.display = 'block';
+          errorAlert.textContent = 'Network or server error connecting to payment gateway.';
+          submitBtn.disabled = false;
+          updateProjection();
+        }
+      });
+    </script>
+  </body>
+</html>

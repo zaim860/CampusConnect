@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Connect - Profile</title>
+
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/pages/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div id="sidebar-container"></div>
+
+    <main class="main-content">
+        <!-- HERO BANNER -->
+        <div class="profile-hero">
+            <div class="hero-top-bar">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2>My Profile</h2>
+                </div>
+
+                <div class="hero-icons">
+                    <a href="/settings.html"><i class="fa-solid fa-gear"></i></a>
+                    <a href="/cart.html"><i class="fa-solid fa-cart-shopping"></i></a>
+                </div>
+            </div>
+            
+            <div class="hero-user-info">
+                <div class="user-details">
+                    <input type="file" id="profileUpload" accept="image/*" style="display: none;">
+                    <div class="profile-pic-wrapper" onclick="document.getElementById('profileUpload').click()">
+                        <img id="profileImagePreview" src="https://via.placeholder.com/80" alt="Profile">
+                    </div>
+
+                    <div>
+                        <h1 id="userName">Loading...</h1>
+                        <p id="userEmail">Loading email...</p>
+                    </div>
+                </div>
+
+                <div class="wallet-section">
+                    <div>
+                        <span>Wallet Balance</span>
+                        <h2 id="walletBalance">$-.--</h2>
+                    </div>
+                    <a href="/topup.html" class="topup-btn"><i class="fa-solid fa-plus"></i> Top Up</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- MY PURCHASES -->
+        <div class="card my-orders-card">
+            <div class="card-header">
+                <h3>My Purchases</h3>
+            </div>
+
+            <!-- PURCHASE STATUS TABS -->
+            <div class="order-tabs">
+                <button class="order-tab active" data-status="preparing">
+                    <i class="fa-solid fa-fire-burner"></i>
+                    <span>Preparing</span>
+                </button>
+                <button class="order-tab" data-status="completed">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span>Completed</span>
+                </button>
+                <button class="order-tab" data-status="cancelled">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span>Cancelled</span>
+                </button>
+                <button class="order-tab" data-status="refund">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    <span>Return/Refund</span>
+                </button>
+            </div>
+
+            <!-- ORDER CONTENT -->
+            <div class="order-content" id="orderContent">
+                <h3>Preparing Orders</h3>
+                <p>Your ongoing orders will appear here.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/components/navbar.js"></script>
+    <script src="js/pages/profile.js"></script>
+</body>
+</html>

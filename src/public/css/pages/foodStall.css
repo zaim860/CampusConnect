@@ -1,0 +1,368 @@
+/* =========================
+   GENERAL
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #EFF6FF;
+    color: #334155;
+}
+
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.container {
+    flex: 1;            /* fill the space next to the sidebar */
+    width: 100%;        /* don't shrink to fit the content */
+    min-width: 0;       /* let the grid shrink properly inside a flex parent */
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+/* =========================
+   PAGE HEADER
+========================= */
+
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 30px;
+    color: #16324F;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: #64748B;
+    font-size: 15px;
+}
+
+/* =========================
+   FILTER ROW (SEARCH + FOOD COURT)
+========================= */
+
+.filter-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;   /* search wider, dropdown narrower */
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.filter-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #16324F;
+    margin-bottom: 8px;
+}
+
+/* =========================
+   SEARCH BAR
+========================= */
+
+.search-box input {
+    width: 100%;
+    padding: 15px 18px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #FFFFFF;
+    font-size: 15px;
+    outline: none;
+    color: #334155;
+}
+
+.search-box input:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* =========================
+   FOOD COURT DROPDOWN
+========================= */
+
+.food-court-dropdown select {
+    width: 100%;
+    padding: 15px 18px;   /* same as the search input so both are the same height */
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #334155;
+    font-size: 15px;
+    cursor: pointer;
+    outline: none;
+    transition: 0.2s;
+}
+
+.food-court-dropdown select:hover,
+.food-court-dropdown select:focus {
+    border-color: #2563EB;
+}
+
+.food-court-dropdown select:focus {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.food-court-dropdown select:disabled {
+    background: #F1F5F9;
+    color: #94A3B8;
+    cursor: wait;
+    border-color: #CBD5E1;
+}
+
+/* =========================
+   SECTION TITLES
+========================= */
+
+.section-title {
+    font-size: 21px;
+    color: #16324F;
+    margin-bottom: 16px;
+}
+
+/* =========================
+   LOADING TEXT
+========================= */
+
+.loading-text {
+    color: #94A3B8;
+    font-size: 14px;
+    padding: 11px 0;
+}
+
+/* =========================
+   FOOD CATEGORY BUTTONS
+========================= */
+
+.category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.category-btn {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 11px 23px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.category-btn:hover {
+    border-color: #2563EB;
+    color: #2563EB;
+}
+
+.category-btn.active {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+
+/* =========================
+   STALL HEADING
+========================= */
+
+.stall-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.stall-heading h2 {
+    color: #16324F;
+    font-size: 22px;
+}
+
+.stall-count {
+    font-size: 14px;
+    color: #64748B;
+}
+
+/* =========================
+   STALL GRID
+========================= */
+
+.stall-container {
+    width: 100%;
+    height: 500px;
+    min-height: 500px;
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.stall-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-content: start;
+    min-height: 100%;
+}
+
+/* =========================
+   STALL CARD
+========================= */
+
+.stall-card {
+    background: #FFFFFF;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #DBEAFE;
+    transition: 0.25s;
+}
+
+.stall-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(22, 50, 79, 0.12);
+}
+
+.stall-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.stall-details {
+    padding: 18px;
+}
+
+.stall-details h3 {
+    font-size: 18px;
+    color: #16324F;
+    margin-bottom: 8px;
+}
+
+.stall-description {
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+    min-height: 40px;
+}
+
+/* =========================
+   STALL INFORMATION
+========================= */
+
+.stall-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: #64748B;
+    margin-bottom: 18px;
+}
+
+/* =========================
+   STALL FOOTER
+========================= */
+
+.stall-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 15px;
+}
+
+.rating {
+    color: #D97706;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.view-btn {
+    background: #2563EB;
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.view-btn:hover {
+    background: #16324F;
+}
+
+/* =========================
+   NO RESULTS
+========================= */
+
+.no-results {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 498px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #64748B;
+}
+
+.no-results h3 {
+    color: #16324F;
+    margin-bottom: 8px;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 850px) {
+
+    .stall-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .filter-row {
+        grid-template-columns: 1fr;   /* stack search and dropdown */
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .stall-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .navbar {
+        padding: 15px 5%;
+    }
+
+    .navbar a {
+        margin-left: 10px;
+        font-size: 13px;
+    }
+
+    .page-header h1 {
+        font-size: 25px;
+    }
+
+    .stall-heading h2 {
+        font-size: 19px;
+    }
+
+}

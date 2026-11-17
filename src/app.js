@@ -1,0 +1,70 @@
+const express = require('express');
+const createError = require('http-errors');
+const path = require('path');
+const session = require('express-session');
+
+// Import route handlers
+const foodStallsRouter = require('./routers/foodStalls.router');
+const foodMenusRouter = require('./routers/foodMenus.router');
+const cartRouter = require('./routers/cart.router');
+const walletRouter = require('./routers/Wallet.router');
+const profileRouter = require('./routers/profile.router');
+const settingsRouter = require('./routers/Settings.router');
+const authRouter = require('./routers/Auth.router');
+
+const app = express();
+
+// Parse incoming JSON request bodies (e.g. from POST/PUT requests)
+// Added 50mb limit to support Base64 profile picture uploads
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// Serve static files (HTML, CSS, JS, images) from the 'public' folder.
+// e.g. src/public/index.html is accessible at http://localhost:<port>/
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'public', 'settings.html')));
+
+// Browsers automatically request /favicon.ico — return 204 (no content) to avoid 404 noise.
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
+
+app.use('/api/foodStalls', foodStallsRouter);
+app.use('/api/foodMenus', foodMenusRouter);
+app.use('/api/cart', cartRouter);
+app.use('/wallet', walletRouter);
+app.use('/api/profile', profileRouter);
+
+// Mount after the shared authentication session middleware when integrating login.
+app.use('/auth/settings', settingsRouter);
+
+app.use(
+	'/auth',
+	session({
+		name: 'campus.sid',
+		secret: process.env.SESSION_SECRET,
+		resave: false,
+		saveUninitialized: false,
+		cookie: {
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: process.env.NODE_ENV === 'production',
+			maxAge: 8 * 60 * 60 * 1000,
+		},
+	}),
+	authRouter,
+);
+
+app.use((req, res, next) => {
+	next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
+});
+
+// Express requires four parameters for error-handling middleware.
+// eslint-disable-next-line no-unused-vars
+app.use((error, req, res, next) => {
+	console.error(error);
+	const status = error.status || 500;
+	res.status(status).json({ error: error.message });
+});
+
+module.exports = app;

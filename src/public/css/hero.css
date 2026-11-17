@@ -1,0 +1,28 @@
+/* Shared hero banner + top bar. Copied from profile.css so every page matches the Profile page. */
+.profile-hero {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    padding: 30px 40px 60px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+.hero-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+.hero-top-bar h2 { color: var(--white); }
+.hero-icons { display: flex; gap: 20px; }
+.hero-icons a { position: relative; color: var(--white); text-decoration: none; }
+.hero-icons i { font-size: 24px; cursor: pointer; }
+.hero-icons a:focus-visible,
+.profile-hero .icon-btn:focus-visible,
+.profile-hero .eye-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+
+/* Home page: banner with only the top bar, so less empty space under it */
+.profile-hero.compact { padding-bottom: 30px; }
+.profile-hero.compact .hero-top-bar { margin-bottom: 0; }
+.hero-date { font-size: 13px; color: #DBEAFE; margin-top: 2px; }
+
+@media (max-width: 768px) { .profile-hero { padding: 25px 20px 50px; } .profile-hero.compact { padding-bottom: 25px; } }

@@ -1,0 +1,217 @@
+/* --- MAIN CONTENT --- */
+.main-content {
+    flex: 1;
+    background-color: var(--light-blue);
+    overflow-y: auto;
+}
+
+/* --- HERO BANNER --- */
+.profile-hero {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    padding: 30px 40px 60px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+
+.hero-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.hero-top-bar h2 {
+    color: var(--white);
+}
+
+.hero-icons {
+    display: flex;
+    gap: 20px;
+}
+
+.hero-icons a {
+    color: var(--white);
+    text-decoration: none;
+}
+
+.hero-icons i {
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* --- PROFILE INFORMATION --- */
+.hero-user-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.user-details {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.profile-pic-wrapper {
+    width: 80px;
+    height: 80px;
+    border: 3px solid var(--white);
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: var(--white);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.profile-pic-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-details h1 {
+    color: var(--white);
+    margin-bottom: 8px;
+    font-size: 24px;
+}
+
+.user-details p {
+    color: #DBEAFE;
+    font-size: 14px;
+}
+
+/* --- WALLET SECTION --- */
+.wallet-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 15px 20px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.wallet-section span {
+    color: var(--white);
+    font-size: 13px;
+}
+
+.wallet-section h2 {
+    color: var(--white);
+    font-size: 22px;
+    margin-top: 5px;
+}
+
+.topup-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background-color: var(--white);
+    color: var(--primary-blue);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.topup-btn:hover {
+    background-color: var(--light-blue);
+}
+
+/* --- CARDS --- */
+.card {
+    background-color: var(--white);
+    border-radius: 12px;
+    margin: -30px 40px 20px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.card-header h3 {
+    color: var(--deep-navy);
+    font-size: 18px;
+}
+
+/* --- ORDER STATUS TABS --- */
+.order-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.order-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: var(--white);
+    color: var(--dark-grey);
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.order-tab i {
+    color: var(--primary-blue);
+    font-size: 24px;
+}
+
+.order-tab:hover {
+    background-color: var(--light-blue);
+}
+
+.order-tab.active {
+    background-color: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: var(--white);
+}
+
+.order-tab.active i {
+    color: var(--white);
+}
+
+/* --- ORDER CONTENT --- */
+.order-content {
+    min-height: 150px;
+    padding: 25px;
+    border-radius: 10px;
+    background-color: var(--light-blue);
+}
+
+.order-content h3 {
+    color: var(--deep-navy);
+    margin-bottom: 10px;
+}
+
+.order-content p {
+    color: #64748b;
+}
+
+/* --- RESPONSIVE DESIGN --- */
+@media (max-width: 768px) {
+    .profile-hero { padding: 25px 20px 50px; }
+    .hero-user-info { flex-direction: column; align-items: flex-start; }
+    .wallet-section { width: 100%; justify-content: space-between; }
+    .card { margin-left: 15px; margin-right: 15px; }
+    .order-tabs { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .user-details { gap: 12px; }
+    .profile-pic-wrapper { width: 65px; height: 65px; }
+    .user-details h1 { font-size: 20px; }
+    .wallet-section { gap: 10px; }
+}

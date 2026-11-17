@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home | Campus Connect</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Shared styles (rename "base .css" -> "base.css") -->
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/hero.css" />
+    <!-- Page-specific styles -->
+    <link rel="stylesheet" href="./css/pages/index.css" />
+  </head>
+  <body>
+    <!-- Sidebar is injected here by navbar.js -->
+    <div id="sidebar-container"></div>
+
+    <main class="main">
+      <!-- HERO BANNER -->
+      <div class="profile-hero compact">
+        <div class="hero-top-bar">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <div>
+              <h2>Home</h2>
+              <p class="hero-date" id="todayDate"></p>
+            </div>
+          </div>
+
+          <div class="hero-icons">
+            <a href="/settings" aria-label="Settings"><i class="fa-solid fa-gear"></i></a>
+            <!-- <a href="/cart.html" aria-label="Open cart"> -->
+              <!-- <i class="fa-solid fa-cart-shopping"></i>
+              <span class="cart-badge" id="cartBadge" hidden>0</span> -->
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- HERO -->
+        <section class="hero">
+          <div class="hero-text">
+            <h1 id="greeting">Hello!</h1>
+            <p>Order ahead from campus stalls and skip the queue. Keep your spending in check, all in one place.</p>
+
+            <form class="search" id="searchForm" role="search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="searchInput" placeholder="Search for a stall or a dish" aria-label="Search stalls or dishes" />
+              <button type="submit">Search</button>
+            </form>
+          </div>
+
+          <!-- Wallet card: the focal point -->
+          <aside class="wallet" aria-label="Wallet balance">
+            <p class="wallet-label">Wallet balance</p>
+            <p class="wallet-amount" id="walletAmount">$0.00</p>
+            <div class="wallet-actions">
+              <a href="/topup.html" class="wallet-btn primary"><i class="fa-solid fa-plus"></i> Top up</a>
+              <a href="/budget.html" class="wallet-btn"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            </div>
+          </aside>
+        </section>
+
+        <!-- TWO MAIN FEATURES -->
+        <section class="features" aria-label="Main features">
+          <a class="feature" href="/foodStalls.html">
+            <span class="feature-icon"><i class="fa-solid fa-store"></i></span>
+            <div>
+              <h2>Pre-order food</h2>
+              <p>Browse stalls and menus, add to cart and pick up when it's ready.</p>
+            </div>
+          </a>
+
+          <a class="feature" href="/budget.html">
+            <span class="feature-icon teal"><i class="fa-solid fa-chart-pie"></i></span>
+            <div>
+              <h2>Track your budget</h2>
+              <p>Top up, withdraw and see where your money goes each week.</p>
+            </div>
+          </a>
+        </section>
+
+        <!-- SPENDING THIS WEEK -->
+        <section class="spending" aria-labelledby="spendingTitle">
+          <div class="section-head">
+            <h2 id="spendingTitle">Spending this week</h2>
+            <a href="/budget.html">View full report</a>
+          </div>
+
+          <div class="spending-card">
+            <div class="spending-summary">
+              <p class="spending-amount"><span id="spentAmount">$0.00</span> <small>of <span id="budgetAmount">$0.00</span></small></p>
+              <div class="progress" role="progressbar" aria-labelledby="spendingTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <p class="spending-note" id="spendingNote"></p>
+            </div>
+
+            <div class="week-chart" id="weekChart" role="img" aria-label="Daily spending for the past 7 days">
+              <!-- Bars rendered by js/pages/index.js -->
+            </div>
+          </div>
+        </section>
+
+       
+
+    <script src="./js/components/navbar.js"></script>
+    <script src="./js/pages/index.js"></script>
+  </body>
+</html>

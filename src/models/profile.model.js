@@ -1,0 +1,40 @@
+const db = require('./db');
+
+async function getMemberProfile(memberId) {
+    const query = `
+        SELECT m.member_id, m.username, m.email, m.profile_picture, w.wallet_balance 
+        FROM member m
+        LEFT JOIN wallet w ON m.member_id = w.member_id
+        WHERE m.member_id = $1
+    `;
+    const result = await db.query(query, [memberId]);
+    return result.rows[0];
+}
+
+// Fetches orders ONLY matching the requested statuses
+async function getMemberOrdersByStatus(memberId, statuses) {
+    const query = `
+        SELECT 
+            o.order_id, 
+            o.status, 
+            o.total_amount, 
+            o.order_date,
+            json_agg(json_build_object('name', f.food_name, 'qty', oi.quantity, 'price', oi.subtotal)) as items
+        FROM sale_order o
+        JOIN sale_order_item oi ON o.order_id = oi.order_id
+        JOIN food_item f ON oi.food_id = f.food_id
+        WHERE o.member_id = $1 AND o.status = ANY($2::varchar[])
+        GROUP BY o.order_id, o.status, o.total_amount, o.order_date
+        ORDER BY o.order_date DESC
+    `;
+    const result = await db.query(query, [memberId, statuses]);
+    return result.rows;
+}
+
+async function updateProfilePicture(memberId, imageBase64) {
+    const query = `UPDATE member SET profile_picture = $1 WHERE member_id = $2 RETURNING profile_picture`;
+    const result = await db.query(query, [imageBase64, memberId]);
+    return result.rows[0];
+}
+
+module.exports = { getMemberProfile, getMemberOrdersByStatus, updateProfilePicture };

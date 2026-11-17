@@ -1,0 +1,222 @@
+.settings-page {
+  display: block;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--light-blue, #eff6ff);
+  color: var(--dark-grey, #334155);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.settings-page *,
+.settings-page *::before,
+.settings-page *::after {
+  box-sizing: border-box;
+}
+
+.settings-page h1,
+.settings-page h2,
+.settings-page p {
+  margin: 0;
+}
+
+.settings {
+  max-width: 48rem;
+  margin: 2.5rem auto;
+  padding-inline: 1rem;
+}
+
+.settings-header {
+  display: grid;
+  grid-template-columns: 3rem 1fr 3rem;
+  align-items: center;
+  min-height: 4.5rem;
+  background: var(--primary-blue, #2563eb);
+  color: var(--white, #fff);
+  border-radius: 1rem 1rem 0 0;
+}
+
+.settings-header a {
+  color: inherit;
+  font-size: 1.65rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.settings-header h1 {
+  text-align: center;
+  font-size: clamp(1.1rem, 4vw, 1.55rem);
+}
+
+.settings-content {
+  padding: 1.25rem;
+  background: var(--white, #fff);
+  border-radius: 0 0 1rem 1rem;
+  box-shadow: 0 8px 24px rgb(22 50 79 / 8%);
+}
+
+.settings-group {
+  overflow: hidden;
+  border: 1px solid #dbe7f5;
+  border-radius: 0.75rem;
+}
+
+.settings-group + .settings-group {
+  margin-top: 1rem;
+}
+
+.settings-group h2 {
+  padding: 0.75rem 1rem;
+  background: var(--light-blue, #eff6ff);
+  color: var(--deep-navy, #16324f);
+  font-size: 0.875rem;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.85rem 1rem;
+  border: 0;
+  background: var(--white, #fff);
+  color: var(--deep-navy, #16324f);
+  font-size: 1rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-row:not(:disabled, .settings-row-static):hover {
+  background: var(--light-blue, #eff6ff);
+}
+
+.settings-row:disabled,
+.settings-row-static {
+  cursor: default;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid #dbe7f5;
+}
+
+.settings-row:not(.settings-row-static)::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  margin-left: auto;
+  border-top: 2px solid var(--primary-blue, #2563eb);
+  border-right: 2px solid var(--primary-blue, #2563eb);
+  transform: rotate(45deg);
+}
+
+.settings-value {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+  text-align: right;
+  color: var(--dark-grey, #334155);
+}
+
+.settings-value::selection {
+  background: var(--light-blue, #eff6ff);
+}
+
+.settings-row:has(.settings-value)::after {
+  margin-left: 0;
+}
+
+#settings-status:not(:empty) {
+  margin-bottom: 1rem;
+}
+
+#settings-editor {
+  width: min(28rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--deep-navy, #16324f);
+  box-shadow: 0 12px 40px rgb(22 50 79 / 20%);
+}
+
+#settings-editor::backdrop {
+  background: rgb(22 50 79 / 50%);
+}
+
+#settings-form label {
+  display: block;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+#settings-form input:not([type='checkbox']) {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #a8bed5;
+  border-radius: 0.45rem;
+  font: inherit;
+}
+
+#settings-form #value-help {
+  margin-top: 0.45rem;
+  font-size: 0.875rem;
+}
+
+#editor-error:not(:empty) {
+  margin-top: 0.75rem;
+  color: #a12622;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.editor-actions button {
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: var(--light-blue, #eff6ff);
+  color: var(--deep-navy, #16324f);
+  font: inherit;
+  cursor: pointer;
+}
+
+#editor-save {
+  background: var(--primary-blue, #2563eb);
+  color: var(--white, #fff);
+}
+
+#editor-save:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.settings-page :focus-visible {
+  outline: 2px solid var(--primary-blue, #2563eb);
+  outline-offset: -3px;
+}
+
+.settings-header a:focus-visible {
+  outline-color: var(--white, #fff);
+}
+
+@media (max-width: 520px) {
+  .settings {
+    margin: 0;
+    padding: 0;
+  }
+
+  .settings-header {
+    border-radius: 0;
+  }
+
+  .settings-content {
+    padding: 1rem;
+  }
+}

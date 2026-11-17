@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CampusConnect | Food Stalls</title>
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pages/foodStall.css">
+<link rel="stylesheet" href="css/pages/profile.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar-->
+    <div id="sidebar-container"></div>
+
+    <main class="main-content">
+
+        <!-- BLUE TOP BAR (styles from profile.css) -->
+        <div class="profile-hero" style="padding-bottom: 30px;">
+            <div class="hero-top-bar" style="margin-bottom: 0;">
+
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2>Food Stalls</h2>
+                </div>
+
+                <div class="hero-icons">
+                    <a href="/cart.html"><i class="fa-solid fa-cart-shopping"></i></a>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="container">
+
+            <!-- Search + Food Court -->
+            <div class="filter-row">
+
+                <div class="filter-field">
+                    <label for="searchInput" class="filter-label">Search</label>
+                    <div class="search-box">
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="🔍 Search for food stalls...">
+                    </div>
+                </div>
+
+                <div class="filter-field">
+                    <label for="foodCourtSelect" class="filter-label">Food Court</label>
+                    <div class="food-court-dropdown">
+                        <select id="foodCourtSelect" disabled>
+                            <option value="">Loading food courts...</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Food Categories -->
+            <h2 class="section-title">Browse Food Categories</h2>
+
+            <div class="category-list" id="categoryList">
+                <p class="loading-text">Loading categories...</p>
+            </div>
+
+
+            <!-- Stall Cards -->
+            <div class="stall-heading">
+                <h2>Food Stalls</h2>
+                <span class="stall-count" id="stallCount">Loading...</span>
+            </div>
+
+            <div class="stall-container">
+                <div class="stall-grid" id="stallGrid">
+                    <div class="no-results">
+                        <h3>Loading stalls...</h3>
+                        <p>Please wait a moment.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- end .container -->
+
+    </main>
+
+    <script src="js/components/navbar.js"></script>
+    <script src="js/pages/foodStalls.js"></script>
+</body>
+</html>

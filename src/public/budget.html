@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wallet | Campus Connect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/hero.css" />
+    <link rel="stylesheet" href="./css/pages/budget.css" />
+  </head>
+  <body>
+    <!-- Sidebar is injected here by navbar.js -->
+    <div id="sidebar-container"></div>
+
+    <main class="main-content">
+      <!-- HERO BANNER -->
+      <div class="profile-hero">
+        <div class="hero-top-bar">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <h2>My Wallet</h2>
+          </div>
+
+          <div class="hero-icons">
+            <a href="/settings" aria-label="Settings"><i class="fa-solid fa-gear"></i></a>
+            <!-- <a href="/cart.html" aria-label="Open cart"><i class="fa-solid fa-cart-shopping"></i></a> -->
+          </div>
+        </div>
+
+        <div class="balance-block">
+          <p class="balance-label">Available balance</p>
+          <div class="balance-row">
+            <p class="balance-amount" id="balanceAmount" aria-live="polite">$0.00</p>
+            <button class="eye-btn" id="eyeBtn" aria-label="Hide balance" aria-pressed="false">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <p class="balance-sub" id="balanceSub">Loading your wallet...</p>
+        </div>
+      </div>
+
+      <div class="wallet-content">
+        <!-- QUICK ACTIONS -->
+        <section class="actions" aria-label="Wallet actions">
+          <a class="action" href="/topup.html">
+            <span class="action-icon"><i class="fa-solid fa-plus"></i></span>
+            <span class="action-title">Top up</span>
+            <span class="action-desc">Add money with Stripe</span>
+          </a>
+          <a class="action" href="/withdraw.html">
+            <span class="action-icon teal"><i class="fa-solid fa-arrow-up-from-bracket"></i></span>
+            <span class="action-title">Withdraw</span>
+            <span class="action-desc">Move money out</span>
+          </a>
+          <a class="action" href="/expenses.html">
+            <span class="action-icon"><i class="fa-solid fa-receipt"></i></span>
+            <span class="action-title">Expenses</span>
+            <span class="action-desc">See every record</span>
+          </a>
+          <a class="action" href="/foodStalls.html">
+            <span class="action-icon teal"><i class="fa-solid fa-store"></i></span>
+            <span class="action-title">Order food</span>
+            <span class="action-desc">Spend at campus stalls</span>
+          </a>
+        </section>
+
+        <div class="grid-2">
+          <!-- SPENDING OVERVIEW -->
+          <section class="card" aria-labelledby="spendTitle">
+            <div class="card-head">
+              <h2 id="spendTitle">Spending this week</h2>
+              <span class="range-note" id="weekRange"></span>
+            </div>
+            <div class="stats">
+              <div><p class="stat-value" id="weekSpent">$0.00</p><p class="stat-label">Spent</p></div>
+              <div><p class="stat-value" id="weekAdded">$0.00</p><p class="stat-label">Topped up</p></div>
+              <div><p class="stat-value" id="weekAvg">$0.00</p><p class="stat-label">Daily average</p></div>
+            </div>
+            <div class="week-chart" id="weekChart" role="img" aria-label="Daily spending for the past 7 days"></div>
+          </section>
+
+          <!-- RECENT ACTIVITY -->
+          <section class="card" aria-labelledby="recentTitle">
+            <div class="card-head">
+              <h2 id="recentTitle">Recent activity</h2>
+              <a href="/expenses.html">View all</a>
+            </div>
+            <ul class="tx-list" id="txList"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="./js/components/navbar.js"></script>
+    <script src="./js/pages/budget.js"></script>
+  </body>
+</html>

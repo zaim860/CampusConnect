@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Up Student Wallet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/topup.css">
+  </head>
+  <body>
+    <div class="topup-container">
+      <a href="/" class="nav-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+
+      <h1><i class="fa-solid fa-wallet"></i> Top Up Student Wallet</h1>
+      <p>Add funds to your student budget wallet using Stripe Checkout.</p>
+
+      <!-- Alert if Stripe is unconfigured -->
+      <div id="stripeWarning" class="alert alert-warning" style="display: none;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <strong>Stripe Secret Key Required:</strong> Please configure <code>STRIPE_SECRET_KEY</code> in your <code>.env.dev</code> file.
+      </div>
+
+      <!-- Current Wallet Summary -->
+      <div class="wallet-box">
+        <div>
+          <div class="wallet-balance-title">Current Wallet Balance</div>
+          <div class="wallet-balance-amount">$<span id="currentBalance">0.00</span> <span id="currencyBadge">SGD</span></div>
+          <div class="projected-text">New Balance after Top-Up: <strong>$<span id="projectedBalance">50.00</span></strong></div>
+        </div>
+        <div style="font-size: 38px; color: #007bff;">
+          <i class="fa-solid fa-credit-card"></i>
+        </div>
+      </div>
+
+      <!-- Top Up Form -->
+      <form id="topUpForm">
+        <div class="form-group">
+          <label>Select Preset Amount:</label>
+          <div class="preset-buttons">
+            <button type="button" class="preset-btn" data-amount="10">+$10</button>
+            <button type="button" class="preset-btn" data-amount="25">+$25</button>
+            <button type="button" class="preset-btn active" data-amount="50">+$50</button>
+            <button type="button" class="preset-btn" data-amount="100">+$100</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="customAmountInput">Custom Amount (Range: $1.00 - $1,000.00):</label>
+          <div class="input-with-symbol">
+            <span class="currency-symbol">$</span>
+            <input
+              type="number"
+              id="customAmountInput"
+              name="amount"
+              min="1.00"
+              max="1000.00"
+              step="any"
+              value="50.00"
+              required
+            />
+          </div>
+          <div class="range-hint">Enter any custom amount between $1.00 and $1,000.00 SGD.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="topupNote">Top-Up Purpose / Note (Optional):</label>
+          <input type="text" id="topupNote" placeholder="e.g. Campus Meals & Transit Budget" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" />
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">
+          <i class="fa-brands fa-stripe"></i>
+          <span id="btnText">Pay with Stripe ($50.00 SGD)</span>
+        </button>
+      </form>
+    </div>
+
+    <script>
+      let currentBalance = 0.00;
+      let activeCurrency = 'SGD';
+
+      const customInput = document.getElementById('customAmountInput');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const currentBalanceEl = document.getElementById('currentBalance');
+      const projectedBalanceEl = document.getElementById('projectedBalance');
+      const currencyBadgeEl = document.getElementById('currencyBadge');
+      const btnText = document.getElementById('btnText');
+      const submitBtn = document.getElementById('submitBtn');
+      const stripeWarning = document.getElementById('stripeWarning');
+
+      // Helper: Automatically resolves the logged-in member's ID
+      // When the login branch is merged, this seamlessly picks up the authenticated user
+      function getAuthenticatedMemberId() {
+        return (
+          window.loggedInMemberId ||
+          localStorage.getItem('member_id') ||
+          sessionStorage.getItem('member_id') ||
+          1
+        );
+      }
+
+      function updateProjection() {
+        const topUpAmt = parseFloat(customInput.value) || 0;
+        const projected = currentBalance + topUpAmt;
+        projectedBalanceEl.textContent = projected.toFixed(2);
+        btnText.textContent = `Pay with Stripe ($${topUpAmt.toFixed(2)} ${activeCurrency})`;
+      }
+
+      // Handle preset clicks
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const amt = parseFloat(btn.getAttribute('data-amount')).toFixed(2);
+          customInput.value = amt;
+          updateProjection();
+        });
+      });
+
+      // Handle manual typing in custom amount field
+      customInput.addEventListener('input', () => {
+        const val = parseFloat(customInput.value);
+        presetBtns.forEach(b => {
+          if (parseFloat(b.getAttribute('data-amount')) === val) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        });
+        updateProjection();
+      });
+
+      // Load Wallet Balance
+      async function loadWalletData() {
+        const memberId = getAuthenticatedMemberId();
+        try {
+          // 1. Check stripe config
+          const configRes = await fetch('/wallet/config');
+          const config = await configRes.json();
+          if (config.currency) {
+            activeCurrency = config.currency;
+            currencyBadgeEl.textContent = activeCurrency;
+          }
+          if (!config.isConfigured) {
+            stripeWarning.style.display = 'block';
+          }
+
+          // 2. Fetch current wallet balance
+          const walletRes = await fetch(`/wallet/${memberId}`);
+          if (walletRes.ok) {
+            const wallet = await walletRes.json();
+            currentBalance = parseFloat(wallet.wallet_balance) || 0;
+            currentBalanceEl.textContent = currentBalance.toFixed(2);
+            updateProjection();
+          }
+        } catch (err) {
+          console.error('Failed to load wallet data:', err);
+        }
+      }
+
+      loadWalletData();
+
+      // Submit Top Up
+      document.getElementById('topUpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const amount = parseFloat(customInput.value);
+
+        if (isNaN(amount) || amount < 1.0) {
+          alert('Minimum top-up amount is $1.00');
+          return;
+        }
+        if (amount > 1000.0) {
+          alert('Maximum top-up amount is $1,000.00');
+          return;
+        }
+
+        const memberId = getAuthenticatedMemberId();
+        const description = document.getElementById('topupNote').value.trim();
+
+        submitBtn.disabled = true;
+        btnText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Redirecting to Stripe...';
+
+        try {
+          const res = await fetch('/wallet/topup/create-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount, memberId, description }),
+          });
+
+          const data = await res.json();
+          if (res.ok && data.url) {
+            window.location.href = data.url;
+          } else {
+            alert('Error creating checkout: ' + (data.error || 'Server error'));
+            submitBtn.disabled = false;
+            updateProjection();
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Network error connecting to payment gateway.');
+          submitBtn.disabled = false;
+          updateProjection();
+        }
+      });
+    </script>
+  </body>
+</html>

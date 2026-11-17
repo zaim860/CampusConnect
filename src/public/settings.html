@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Account &amp; Security | Campus Connect</title>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/pages/settings.css" />
+    <script src="/js/pages/settings.js" defer></script>
+  </head>
+  <body class="settings-page">
+    <main class="settings">
+      <header class="settings-header">
+        <a id="settings-back" href="/" aria-label="Go back"
+          ><span aria-hidden="true">&larr;</span></a
+        >
+        <h1>Account &amp; Security</h1>
+      </header>
+      <div class="settings-content">
+        <p id="settings-status" role="status"></p>
+        <section class="settings-group" aria-labelledby="account-heading">
+          <h2 id="account-heading">Account</h2>
+          <a class="settings-row" href="/profile.html">
+            <span>Profile picture</span><span class="settings-value">Edit in profile</span>
+          </a>
+          <button class="settings-row" type="button" data-field="username" disabled>
+            <span>Username</span><span class="settings-value" id="username">—</span>
+          </button>
+          <div class="settings-row settings-row-static">
+            <span>Email</span><span class="settings-value" id="email">&mdash;</span>
+          </div>
+          <button class="settings-row" type="button" data-field="phoneNumber" disabled>
+            <span>Phone number</span><span class="settings-value" id="phone-number">&mdash;</span>
+          </button>
+        </section>
+        <section class="settings-group" aria-labelledby="security-heading">
+          <h2 id="security-heading">Security</h2>
+          <button class="settings-row" type="button" data-field="password" disabled>
+            <span>Change password</span>
+          </button>
+          <button class="settings-row" type="button" data-field="paymentPasscode" disabled>
+            <span>Payment passcode</span
+            ><span class="settings-value" id="payment-passcode">Optional</span>
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="settings-editor" aria-labelledby="editor-title">
+      <form id="settings-form" method="dialog">
+        <h2 id="editor-title"></h2>
+        <label for="new-value" id="value-label"></label>
+        <input id="new-value" name="value" required />
+        <p id="value-help" hidden></p>
+        <div id="passcode-removal" hidden>
+          <label
+            ><input id="remove-passcode" type="checkbox" /> Remove saved payment passcode</label
+          >
+        </div>
+        <div id="password-confirmation" hidden>
+          <label id="confirmation-label" for="confirm-password">Confirm new password</label>
+          <input
+            id="confirm-password"
+            name="confirmation"
+            type="password"
+            autocomplete="new-password"
+            disabled
+          />
+        </div>
+        <label for="current-password">Current password</label>
+        <input
+          id="current-password"
+          name="currentPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <p id="editor-error" role="alert"></p>
+        <div class="editor-actions">
+          <button id="editor-cancel" type="button">Cancel</button>
+          <button id="editor-save" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

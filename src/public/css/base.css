@@ -1,0 +1,109 @@
+/* --- COLOR PALETTE & VARIABLES --- */
+:root {
+    --deep-navy: #16324F;
+    --primary-blue: #2563EB;
+    --teal: #14B8A6;
+    --light-blue: #EFF6FF;
+    --white: #FFFFFF;
+    --dark-grey: #334155;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--light-blue);
+    color: var(--dark-grey);
+    overflow-x: hidden;
+}
+
+/* --- SHARED BUTTONS --- */
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    color: var(--teal);
+}
+
+/* --- COLLAPSIBLE SIDEBAR COMPONENT --- */
+#sidebar-container {
+    display: contents; /* Ensures the container doesn't mess up flexbox */
+    display: contents;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: var(--deep-navy);
+    color: var(--white);
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    transition: width 0.3s ease, padding 0.3s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.sidebar.collapsed {
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.sidebar-header h2 {
+    font-size: 20px;
+    text-align: center;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--white);
+    text-decoration: none;
+    text-align: left;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.nav-btn i {
+    width: 20px;
+    text-align: center;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    background-color: var(--primary-blue);
+}
+
+/* --- MAIN CONTENT AREA --- */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
+}

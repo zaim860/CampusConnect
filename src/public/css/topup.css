@@ -1,0 +1,193 @@
+body {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  margin: 20px;
+  color: #333;
+  background-color: #fcfcfc;
+}
+
+h1, h2, h3 {
+  color: #222;
+}
+
+.topup-container {
+  max-width: 600px;
+  margin: 20px auto;
+  background: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.nav-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #007bff;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+/* Wallet Balance Box */
+.wallet-box {
+  background: #f7f9fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wallet-balance-title {
+  font-size: 13px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.wallet-balance-amount {
+  font-size: 28px;
+  font-weight: bold;
+  color: #28a745;
+  margin-top: 4px;
+}
+
+.projected-text {
+  font-size: 13px;
+  color: #555;
+  margin-top: 6px;
+}
+
+/* Form & Inputs */
+.form-group {
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #444;
+}
+
+/* Preset Buttons */
+.preset-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.preset-btn {
+  flex: 1;
+  min-width: 70px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  color: #333;
+  transition: all 0.15s ease-in-out;
+}
+
+.preset-btn:hover {
+  background: #e9ecef;
+  border-color: #aaa;
+}
+
+.preset-btn.active {
+  background: #007bff;
+  border-color: #007bff;
+  color: #ffffff;
+}
+
+/* Custom Price Input */
+.input-with-symbol {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currency-symbol {
+  position: absolute;
+  left: 12px;
+  font-size: 18px;
+  color: #555;
+  font-weight: bold;
+}
+
+input[type="number"], input[type="text"] {
+  width: 100%;
+  padding: 10px 12px 10px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+input[type="text"] {
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+input[type="number"]:focus, input[type="text"]:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0, 123, 255, 0.35);
+}
+
+.range-hint {
+  font-size: 12px;
+  color: #777;
+  margin-top: 4px;
+}
+
+/* Action Buttons */
+.submit-btn {
+  width: 100%;
+  padding: 12px 18px;
+  background: #007bff;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease;
+}
+
+.submit-btn:hover {
+  background: #0056b3;
+}
+
+.submit-btn:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+}
+
+/* Alert Boxes */
+.alert {
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.alert-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+}

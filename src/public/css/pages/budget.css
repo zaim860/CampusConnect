@@ -1,0 +1,97 @@
+/* Wallet home page styles. Colours come from the variables in base.css */
+
+.main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* --- HERO (banner + top bar are in components/hero.css) --- */
+.balance-label { font-size: 14px; opacity: 0.8; }
+.balance-row { display: flex; align-items: center; gap: 14px; margin: 4px 0 6px; }
+.balance-amount { font-size: 56px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; }
+.balance-sub { font-size: 14px; opacity: 0.8; }
+
+.eye-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: none; color: var(--white);
+    width: 40px; height: 40px; border-radius: 50%;
+    cursor: pointer; font-size: 16px;
+}
+.eye-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.action:focus-visible, .card a:focus-visible {
+    outline: 3px solid var(--teal); outline-offset: 2px;
+}
+
+/* --- CONTENT --- */
+.wallet-content {
+    width: 100%; max-width: 1100px; margin: 0 auto;
+    padding: 0 32px 40px;
+    display: flex; flex-direction: column; gap: 24px;
+}
+
+/* --- QUICK ACTIONS (overlap the hero) --- */
+.actions {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-top: -30px;
+}
+.action {
+    display: flex; flex-direction: column; gap: 4px;
+    background: var(--white); border-radius: 14px; padding: 20px;
+    text-decoration: none; color: var(--dark-grey);
+    border: 2px solid transparent; transition: border-color 0.2s;
+}
+.action:hover { border-color: var(--primary-blue); }
+.action-icon {
+    width: 44px; height: 44px; border-radius: 12px; margin-bottom: 10px;
+    display: grid; place-items: center; font-size: 18px;
+    background: var(--primary-blue); color: var(--white);
+}
+.action-icon.teal { background: var(--teal); color: var(--deep-navy); }
+.action-title { font-size: 17px; font-weight: 700; color: var(--deep-navy); }
+.action-desc { font-size: 14px; }
+
+/* --- CARDS --- */
+.grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
+.card { background: var(--white); border-radius: 14px; padding: 24px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 12px; }
+.card-head h2 { font-size: 20px; color: var(--deep-navy); }
+.card-head a { color: var(--primary-blue); font-weight: 600; font-size: 15px; text-decoration: none; }
+.card-head a:hover { text-decoration: underline; }
+.range-note { font-size: 13px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+.stat-value { font-size: 22px; font-weight: 700; color: var(--deep-navy); }
+.stat-label { font-size: 13px; }
+
+.week-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 150px; align-items: end; }
+.day { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.day-bar { width: 100%; max-width: 34px; min-height: 4px; border-radius: 6px 6px 0 0; background: #BFDBFE; }
+.day.today .day-bar { background: var(--primary-blue); }
+.day-label { font-size: 12px; }
+.day.today .day-label { font-weight: 700; color: var(--deep-navy); }
+
+/* --- TRANSACTIONS --- */
+.tx-list { list-style: none; display: flex; flex-direction: column; }
+.tx { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--light-blue); }
+.tx:last-child { border-bottom: none; }
+.tx-icon {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center; background: var(--light-blue); color: var(--primary-blue);
+}
+.tx-icon.in { background: #CCFBF1; color: #0F766E; }
+.tx-info { flex: 1; min-width: 0; }
+.tx-title { font-size: 15px; font-weight: 600; color: var(--deep-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-date { font-size: 13px; }
+.tx-amount { font-weight: 700; color: var(--deep-navy); }
+.tx-amount.in { color: #0F766E; }
+
+.empty { text-align: center; padding: 24px 8px; font-size: 15px; line-height: 1.5; }
+.empty a { color: var(--primary-blue); font-weight: 600; }
+
+/* --- RESPONSIVE --- */
+@media (max-width: 900px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .actions { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+    .wallet-content { padding: 0 20px 32px; }
+    .balance-amount { font-size: 42px; }
+    .stats { grid-template-columns: 1fr 1fr 1fr; }
+}
