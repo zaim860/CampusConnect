@@ -163,14 +163,26 @@
       const errorAlert = document.getElementById('errorAlert');
       const noDepositWarning = document.getElementById('noDepositWarning');
 
-      // Helper: Automatically resolves the logged-in member's ID
-      function getAuthenticatedMemberId() {
-        return (
-          window.loggedInMemberId ||
-          localStorage.getItem('member_id') ||
-          sessionStorage.getItem('member_id') ||
-          1
-        );
+      async function getAuthenticatedMemberId() {
+        if (window.loggedInMemberId) return window.loggedInMemberId;
+        const stored = localStorage.getItem('member_id') || sessionStorage.getItem('member_id');
+        if (stored) {
+          window.loggedInMemberId = Number(stored);
+          return window.loggedInMemberId;
+        }
+        try {
+          const res = await fetch('/auth/me');
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.member && data.member.member_id) {
+              window.loggedInMemberId = data.member.member_id;
+              sessionStorage.setItem('member_id', String(data.member.member_id));
+              return window.loggedInMemberId;
+            }
+          }
+        } catch {}
+        window.location.href = '/login.html';
+        return null;
       }
 
       function updateProjection() {
@@ -220,9 +232,9 @@
         updateProjection();
       });
 
-      // Load Wallet Balance
       async function loadWalletData() {
-        const memberId = getAuthenticatedMemberId();
+        const memberId = await getAuthenticatedMemberId();
+        if (!memberId) return;
         try {
           // Fetch currency config
           const configRes = await fetch('/wallet/config');
@@ -276,7 +288,8 @@
           return;
         }
 
-        const memberId = getAuthenticatedMemberId();
+        const memberId = await getAuthenticatedMemberId();
+        if (!memberId) return;
         const description = document.getElementById('withdrawReason').value.trim();
 
         submitBtn.disabled = true;

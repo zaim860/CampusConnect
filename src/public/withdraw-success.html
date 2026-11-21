@@ -82,6 +82,28 @@
 
     <script src="./js/components/navbar.js"></script>
     <script>
+      async function checkAuth() {
+        if (window.loggedInMemberId) return;
+        const stored = localStorage.getItem('member_id') || sessionStorage.getItem('member_id');
+        if (stored) {
+          window.loggedInMemberId = Number(stored);
+          return;
+        }
+        try {
+          const res = await fetch('/auth/me');
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.member && data.member.member_id) {
+              window.loggedInMemberId = data.member.member_id;
+              sessionStorage.setItem('member_id', String(data.member.member_id));
+              return;
+            }
+          }
+        } catch {}
+        window.location.href = '/login.html';
+      }
+      checkAuth();
+
       const stored = JSON.parse(sessionStorage.getItem('last_withdrawal') || '{}');
 
       if (stored.amount) {

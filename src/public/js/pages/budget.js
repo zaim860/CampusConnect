@@ -9,12 +9,26 @@ document.addEventListener("DOMContentLoaded", () => {
     let balance = 0;
     let hidden = localStorage.getItem("wallet_hidden") === "1";
 
-    // Same member lookup as topup.html, so it picks up the login branch automatically
-    function getMemberId() {
-        return window.loggedInMemberId
-            || localStorage.getItem("member_id")
-            || sessionStorage.getItem("member_id")
-            || 1;
+    async function getMemberId() {
+        if (window.loggedInMemberId) return window.loggedInMemberId;
+        const stored = localStorage.getItem("member_id") || sessionStorage.getItem("member_id");
+        if (stored) {
+            window.loggedInMemberId = Number(stored);
+            return window.loggedInMemberId;
+        }
+        try {
+            const res = await fetch("/auth/me");
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.member && data.member.member_id) {
+                    window.loggedInMemberId = data.member.member_id;
+                    sessionStorage.setItem("member_id", String(data.member.member_id));
+                    return window.loggedInMemberId;
+                }
+            }
+        } catch {}
+        window.location.href = "/login.html";
+        return null;
     }
 
     const money = n => `$${Number(n || 0).toFixed(2)}`;
@@ -37,7 +51,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadBalance() {
         try {
-            const res = await fetch(`/wallet/${getMemberId()}`);
+            const memberId = await getMemberId();
+            if (!memberId) return;
+            const res = await fetch(`/wallet/${memberId}`);
             if (!res.ok) throw new Error("wallet request failed");
             const wallet = await res.json();
             balance = parseFloat(wallet.wallet_balance) || 0;
@@ -59,7 +75,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================
     async function loadTransactions() {
         try {
-            const res = await fetch(`/wallet/${getMemberId()}/transactions`);
+            const memberId = await getMemberId();
+            if (!memberId) return [];
+            const res = await fetch(`/wallet/${memberId}/transactions`);
             if (!res.ok) throw new Error("transactions not available");
             const data = await res.json();
             return Array.isArray(data) ? data : [];

@@ -15,22 +15,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let activeType = "all";
 
-  // Resolve member ID matching project convention
-  function getMemberId() {
-    return (
-      window.loggedInMemberId ||
-      localStorage.getItem("member_id") ||
-      sessionStorage.getItem("member_id") ||
-      1
-    );
+  async function getMemberId() {
+    if (window.loggedInMemberId) return window.loggedInMemberId;
+    const stored = localStorage.getItem("member_id") || sessionStorage.getItem("member_id");
+    if (stored) {
+      window.loggedInMemberId = Number(stored);
+      return window.loggedInMemberId;
+    }
+    try {
+      const res = await fetch("/auth/me");
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.member && data.member.member_id) {
+          window.loggedInMemberId = data.member.member_id;
+          sessionStorage.setItem("member_id", String(data.member.member_id));
+          return window.loggedInMemberId;
+        }
+      }
+    } catch {}
+    window.location.href = "/login.html";
+    return null;
   }
 
   const formatMoney = (n) => `$${Number(n || 0).toFixed(2)}`;
 
-  // --- 1. LOAD FINANCIAL SUMMARY ---
   async function loadSummary() {
     try {
-      const res = await fetch(`/api/expenses/summary?memberId=${getMemberId()}`);
+      const memberId = await getMemberId();
+      if (!memberId) return;
+      const res = await fetch(`/api/expenses/summary?memberId=${memberId}`);
       if (!res.ok) return;
       const data = await res.json();
 
@@ -44,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // --- 2. LOAD & RENDER TRANSACTIONS ---
   async function loadTransactions() {
     transactionList.innerHTML = `
       <li class="empty-state">
@@ -52,6 +64,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <h3>Loading transactions...</h3>
       </li>
     `;
+
+    const memberId = await getMemberId();
+    if (!memberId) return;
 
     const search = searchTxInput.value.trim();
     const timeRange = timeFilterSelect.value;
@@ -67,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const params = new URLSearchParams({
-      memberId: getMemberId(),
+      memberId: memberId,
       type: activeType,
     });
     if (startDate) params.append("startDate", startDate);
@@ -177,14 +192,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // --- 3. DELETE TRANSACTION ---
   async function handleDelete(trscId, desc, amt) {
     if (!confirm(`Are you sure you want to delete this transaction record:\n"${desc}" (${formatMoney(amt)})?`)) {
       return;
     }
 
     try {
-      const res = await fetch(`/api/expenses/${trscId}?memberId=${getMemberId()}`, {
+      const memberId = await getMemberId();
+      if (!memberId) return;
+      const res = await fetch(`/api/expenses/${trscId}?memberId=${memberId}`, {
         method: "DELETE",
       });
 

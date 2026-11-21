@@ -50,6 +50,9 @@ window.toggleSidebar = function() {
 
 window.logout = function(event) {
     if (event) event.preventDefault();
-    alert("Logging out of Campus Connect...");
-    window.location.href = '/login.html';
+    fetch('/auth/logout', { method: 'POST' }).finally(() => {
+        localStorage.removeItem('member_id');
+        sessionStorage.removeItem('member_id');
+        window.location.href = '/login.html';
+    });
 }

@@ -11,12 +11,12 @@ const {
  * Helper to resolve the authenticated or requested member ID.
  */
 function resolveMemberId(req) {
-  if (req.user && req.user.member_id) return Number(req.user.member_id);
   if (req.session && req.session.memberId) return Number(req.session.memberId);
   if (req.session && req.session.member_id) return Number(req.session.member_id);
+  if (req.user && req.user.member_id) return Number(req.user.member_id);
   if (req.query && req.query.memberId) return Number(req.query.memberId);
   if (req.body && req.body.memberId) return Number(req.body.memberId);
-  return 1;
+  return null;
 }
 
 /**
@@ -39,6 +39,9 @@ router.get('/categories', async (req, res, next) => {
 router.get('/summary', async (req, res, next) => {
   try {
     const memberId = resolveMemberId(req);
+    if (!memberId) {
+      return res.status(401).json({ error: 'Please log in.' });
+    }
     const summary = await getExpenseSummaryByMemberId(memberId);
     res.status(200).json(summary);
   } catch (err) {
@@ -53,6 +56,9 @@ router.get('/summary', async (req, res, next) => {
 router.get('/', async (req, res, next) => {
   try {
     const memberId = resolveMemberId(req);
+    if (!memberId) {
+      return res.status(401).json({ error: 'Please log in.' });
+    }
     const { type, categoryId, startDate, endDate, search, limit, offset } = req.query;
 
     const options = {
@@ -88,6 +94,9 @@ router.delete('/:id', async (req, res, next) => {
     }
 
     const memberId = resolveMemberId(req);
+    if (!memberId) {
+      return res.status(401).json({ error: 'Please log in.' });
+    }
     const deleted = await deleteExpense(trscId, memberId);
 
     res.status(200).json({
