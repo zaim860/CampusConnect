@@ -10,11 +10,9 @@
     <link rel="stylesheet" href="./css/pages/expenses.css" />
   </head>
   <body>
-    <!-- Sidebar is injected here by navbar.js -->
     <div id="sidebar-container"></div>
 
     <main class="main-content">
-      <!-- HERO BANNER -->
       <div class="profile-hero">
         <div class="hero-top-bar">
           <div style="display: flex; align-items: center; gap: 15px;">
@@ -48,7 +46,6 @@
       </div>
 
       <div class="history-content">
-        <!-- 4 TOP SUMMARY CARDS -->
         <section class="stat-cards-grid" aria-label="Financial Summary">
           <div class="stat-card">
             <div class="stat-card-icon green">
@@ -91,7 +88,6 @@
           </div>
         </section>
 
-        <!-- MAIN TRANSACTIONS CARD -->
         <section class="card" aria-labelledby="txTitle">
           <div class="card-head">
             <h2 id="txTitle">
@@ -101,7 +97,6 @@
             <span id="recordCountBadge" style="font-size: 13px; color: var(--dark-grey); font-weight: 600;"></span>
           </div>
 
-          <!-- TYPE FILTER TABS -->
           <div class="type-tabs" role="tablist">
             <button type="button" class="type-tab active" data-type="all">
               <i class="fa-solid fa-list"></i> All Activity
@@ -117,7 +112,6 @@
             </button>
           </div>
 
-          <!-- SEARCH & PERIOD CONTROLS -->
           <div class="controls-bar">
             <div class="search-wrap">
               <i class="fa-solid fa-magnifying-glass"></i>
@@ -140,7 +134,6 @@
             </button>
           </div>
 
-          <!-- TRANSACTIONS LIST -->
           <ul id="transactionList" class="transaction-list" aria-live="polite"></ul>
         </section>
       </div>
