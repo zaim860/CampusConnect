@@ -7,6 +7,7 @@ const session = require('express-session');
 const foodStallsRouter = require('./routers/foodStalls.router');
 const foodMenusRouter = require('./routers/foodMenus.router');
 const cartRouter = require('./routers/cart.router');
+const orderSummaryRouter = require('./routers/orderSummary.router')
 const walletRouter = require('./routers/Wallet.router');
 const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
@@ -28,6 +29,14 @@ app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'public', '
 // Browsers automatically request /favicon.ico — return 204 (no content) to avoid 404 noise.
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
+
+app.use('/api/foodStalls', foodStallsRouter);
+app.use('/api/foodMenus', foodMenusRouter);
+app.use('/api/cart', cartRouter);
+app.use('/wallet', walletRouter);
+app.use('/api/profile', profileRouter);
+app.use('/api/orderSummary', orderSummaryRouter);
+
 app.use(
 	session({
 		name: 'campus.sid',
@@ -43,6 +52,7 @@ app.use(
 	}),
 );
 
+// Settings uses the session loaded by the /auth middleware above.
 app.use('/api/foodStalls', foodStallsRouter);
 app.use('/api/foodMenus', foodMenusRouter);
 app.use('/api/cart', cartRouter);
