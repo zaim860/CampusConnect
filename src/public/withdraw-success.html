@@ -1,52 +1,86 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Withdrawal Successful</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="./css/withdraw.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Withdrawal Successful | Campus Connect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/hero.css" />
+    <link rel="stylesheet" href="./css/pages/withdraw.css" />
   </head>
   <body>
-    <div class="withdraw-container" style="text-align: center; margin-top: 40px;">
-      <div style="font-size: 54px; color: #28a745; margin-bottom: 12px;">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
+    <!-- Sidebar is injected here by navbar.js -->
+    <div id="sidebar-container"></div>
 
-      <h1>Withdrawal Processed!</h1>
-      <p id="subheading">Your funds have been refunded via Stripe and deducted from your budget wallet.</p>
+    <main class="main-content">
+      <!-- HERO BANNER -->
+      <div class="profile-hero">
+        <div class="hero-top-bar">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <h2>Withdrawal Confirmation</h2>
+          </div>
 
-      <div class="wallet-box" style="text-align: left; margin: 24px auto;">
-        <div style="width: 100%;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span>Refund Status:</span>
-            <strong style="color: #28a745;">COMPLETED</strong>
+          <div class="hero-icons">
+            <a href="/budget.html" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 8px;">
+              <i class="fa-solid fa-arrow-left"></i> Back to Wallet
+            </a>
           </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span>Amount Refunded to Card:</span>
-            <strong id="refundedAmount" style="color: #dc3545;">-$0.00</strong>
+        </div>
+
+        <div style="text-align: center; padding: 10px 0 20px;">
+          <div style="font-size: 54px; color: #a7f3d0; margin-bottom: 8px;">
+            <i class="fa-solid fa-circle-check"></i>
           </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span>Remaining Wallet Balance:</span>
-            <strong id="newBalance" style="color: #28a745;">$0.00</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #777;">
-            <span>Stripe Refund Reference:</span>
-            <span id="refundIdRef" style="font-family: monospace;">N/A</span>
-          </div>
+          <h1 style="color: white; font-size: 28px;">Withdrawal Processed!</h1>
+          <p id="subheading" style="color: #dbeafe; font-size: 15px; margin-top: 6px;">
+            Your funds have been refunded via Stripe and deducted from your budget wallet.
+          </p>
         </div>
       </div>
 
-      <div style="margin-top: 24px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-        <a href="/withdraw.html" class="submit-btn" style="text-decoration: none; display: inline-flex; width: auto; padding: 10px 24px;">
-          <i class="fa-solid fa-money-bill-transfer"></i> Make Another Withdrawal
-        </a>
-        <a href="/" class="cancel-btn">
-          Back to Home
-        </a>
-      </div>
-    </div>
+      <div class="page-content-wrap">
+        <section class="card" style="max-width: 600px; margin: -20px auto 0; width: 100%; text-align: center;">
+          <!-- Receipt Box -->
+          <div class="receipt-box" style="background: #f8fafc; border: 1px solid var(--light-blue); border-radius: 12px; padding: 20px; text-align: left; margin: 12px 0 24px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+              <span style="color: var(--dark-grey); font-size: 14px;">Refund Status:</span>
+              <strong style="color: #059669; font-weight: 700;">COMPLETED</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+              <span style="color: var(--dark-grey); font-size: 14px;">Amount Refunded:</span>
+              <strong id="refundedAmount" style="color: #dc2626; font-size: 16px;">-$0.00</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+              <span style="color: var(--dark-grey); font-size: 14px;">Remaining Wallet Balance:</span>
+              <strong id="newBalance" style="color: var(--deep-navy); font-size: 18px;">$0.00</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #64748b;">
+              <span>Reference ID:</span>
+              <span id="refundIdRef" style="font-family: monospace; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">N/A</span>
+            </div>
+          </div>
 
+          <!-- Action Navigation Buttons -->
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="/budget.html" class="btn-submit-withdraw" style="text-decoration: none; width: auto; padding: 12px 24px; background: var(--primary-blue);">
+              <i class="fa-solid fa-chart-pie"></i> Return to Wallet
+            </a>
+            <a href="/expenses.html" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 12px 20px; border-radius: 10px; text-decoration: none; background: #f1f5f9; color: var(--deep-navy); border: 1px solid var(--light-blue);">
+              <i class="fa-solid fa-clock-rotate-left"></i> View Transaction History
+            </a>
+            <a href="/withdraw.html" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 12px 20px; border-radius: 10px; text-decoration: none; color: var(--dark-grey);">
+              Make Another Withdrawal
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="./js/components/navbar.js"></script>
     <script>
       const stored = JSON.parse(sessionStorage.getItem('last_withdrawal') || '{}');
 

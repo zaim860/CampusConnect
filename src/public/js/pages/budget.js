@@ -47,6 +47,15 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================
     // TRANSACTIONS
     // GET /wallet/me/transactions ->
+    // =========================
+    // TRANSACTIONS
+    // =========================
+    const TYPES = {
+        topup:      { icon: "fa-plus",                    label: "Top up",     sign: "+", cls: "in" },
+        withdrawal: { icon: "fa-arrow-up-from-bracket",   label: "Withdrawal", sign: "-", cls: "" },
+        refund:     { icon: "fa-arrow-rotate-left",       label: "Refund",     sign: "+", cls: "in" },
+        expense:    { icon: "fa-utensils",                label: "Expense",    sign: "-", cls: "" }
+    // GET /wallet/:memberId/transactions ->
     // [{ type: 'topup'|'withdrawal'|'expense'|'refund', amount, description, created_at }]
     // Returns null if the request fails (so we can show an error, not "no activity").
     // =========================
@@ -146,6 +155,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    window.protectBudget(data => {
+        balance = Number(data.balance);
+        balanceSub.textContent = balance === 0
+            ? "Your wallet is empty. Top up to start ordering."
+            : "Ready to spend at campus stalls.";
+        renderBalance();
+        renderRecent(data.transactions);
+        renderWeek(data.transactions);
     // =========================
     // INIT
     // =========================
