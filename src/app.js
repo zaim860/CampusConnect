@@ -7,6 +7,7 @@ const session = require('express-session');
 const foodStallsRouter = require('./routers/foodStalls.router');
 const foodMenusRouter = require('./routers/foodMenus.router');
 const cartRouter = require('./routers/cart.router');
+const orderSummaryRouter = require('./routers/orderSummary.router');
 const walletRouter = require('./routers/Wallet.router');
 const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
@@ -28,15 +29,8 @@ app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'public', '
 // Browsers automatically request /favicon.ico — return 204 (no content) to avoid 404 noise.
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-
-app.use('/api/foodStalls', foodStallsRouter);
-app.use('/api/foodMenus', foodMenusRouter);
-app.use('/api/cart', cartRouter);
-app.use('/wallet', walletRouter);
-app.use('/api/profile', profileRouter);
-
+// Mount session globally BEFORE all API and auth routes
 app.use(
-	'/auth',
 	session({
 		name: 'campus.sid',
 		secret: process.env.SESSION_SECRET,
@@ -49,10 +43,16 @@ app.use(
 			maxAge: 8 * 60 * 60 * 1000,
 		},
 	}),
-	authRouter,
 );
 
-// Settings uses the session loaded by the /auth middleware above.
+// API & Auth routes (all can now access req.session.memberId)
+app.use('/api/foodStalls', foodStallsRouter);
+app.use('/api/foodMenus', foodMenusRouter);
+app.use('/api/cart', cartRouter);
+app.use('/api/orderSummary', orderSummaryRouter);
+app.use('/wallet', walletRouter);
+app.use('/api/profile', profileRouter);
+app.use('/auth', authRouter);
 app.use('/auth/settings', settingsRouter);
 
 app.use((req, res, next) => {

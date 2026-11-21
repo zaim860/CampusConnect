@@ -8,4 +8,6 @@ router.put('/update', cartController.updateCartItem);
 router.put('/remarks', cartController.updateCartRemarks);
 router.delete('/delete', cartController.deleteCartItem);
 
+router.post('/checkout', cartController.checkoutCart);
+
 module.exports = router;

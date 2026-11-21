@@ -44,7 +44,7 @@ async function seed() {
     `, [edbertId]);
     const edbertWalletId = walletResult.rows[0].wallet_id;
 
-    // 2. Seed Stalls
+    // 5. Seed Stalls
     const stallResult = await pool.query(`
         INSERT INTO stall (
             stall_category_id,
@@ -558,9 +558,65 @@ async function seed() {
       ($1, $3, 1, '')
     `, [cartResult.rows[0].cart_id, foods[0].food_id, foods[1].food_id]);
 
-    // 8. Seed Orders
+    // 8. Seed Orders - PREPARING (order 1: Chicken Rice x2)
     const prepOrder = await pool.query(`INSERT INTO sale_order (member_id, total_amount, status) VALUES ($1, 9.00, 'PREPARING') RETURNING order_id;`, [edbertId]);
     await pool.query(`INSERT INTO sale_order_item (order_id, food_id, quantity, unit_price, subtotal) VALUES ($1, $2, 2, 4.50, 9.00);`, [prepOrder.rows[0].order_id, foods[0].food_id]);
+
+    await pool.query(`
+      INSERT INTO transaction (wallet_id, order_id, trsc_type, trsc_amt, description) VALUES
+      ($1, $2, 'PURCHASE', 9.00, 'Payment for order')
+    `, [edbertWalletId, prepOrder.rows[0].order_id]);
+
+    // 9. Seed Orders - COMPLETED (order 2: Wanton Noodles + Fish and Chips, 2 days ago)
+    const completedOrder = await pool.query(`
+      INSERT INTO sale_order (member_id, order_date, total_amount, status)
+      VALUES ($1, NOW() - INTERVAL '2 days', 11.00, 'COMPLETED') RETURNING order_id;
+    `, [edbertId]);
+
+    await pool.query(`
+      INSERT INTO sale_order_item (order_id, food_id, quantity, unit_price, subtotal) VALUES
+      ($1, $2, 1, 4.50, 4.50),
+      ($1, $3, 1, 6.50, 6.50)
+    `, [completedOrder.rows[0].order_id, foods[2].food_id, foods[6].food_id]);
+
+    await pool.query(`
+      INSERT INTO transaction (wallet_id, order_id, trsc_type, trsc_amt, description, date_of_trsc) VALUES
+      ($1, $2, 'PURCHASE', 11.00, 'Payment for order', NOW() - INTERVAL '2 days')
+    `, [edbertWalletId, completedOrder.rows[0].order_id]);
+
+    // 10. Seed Orders - CANCELLED (order 3: French Fries x2, 1 day ago, paid then refunded)
+    const cancelledOrder = await pool.query(`
+      INSERT INTO sale_order (member_id, order_date, total_amount, status)
+      VALUES ($1, NOW() - INTERVAL '1 day', 6.00, 'CANCELLED') RETURNING order_id;
+    `, [edbertId]);
+
+    await pool.query(`
+      INSERT INTO sale_order_item (order_id, food_id, quantity, unit_price, subtotal) VALUES
+      ($1, $2, 2, 3.00, 6.00)
+    `, [cancelledOrder.rows[0].order_id, foods[10].food_id]);
+
+    await pool.query(`
+      INSERT INTO transaction (wallet_id, order_id, trsc_type, trsc_amt, description, date_of_trsc) VALUES
+      ($1, $2, 'PURCHASE', 6.00, 'Payment for order', NOW() - INTERVAL '1 day'),
+      ($1, $2, 'REFUND', 6.00, 'Refund for cancelled order', NOW() - INTERVAL '1 day' + INTERVAL '10 minutes')
+    `, [edbertWalletId, cancelledOrder.rows[0].order_id]);
+
+    // 11. Seed Orders - REFUND (order 4: Chicken Burger, 3 days ago, refunded 2 days ago)
+    const refundOrder = await pool.query(`
+      INSERT INTO sale_order (member_id, order_date, total_amount, status)
+      VALUES ($1, NOW() - INTERVAL '3 days', 5.50, 'REFUND') RETURNING order_id;
+    `, [edbertId]);
+
+    await pool.query(`
+      INSERT INTO sale_order_item (order_id, food_id, quantity, unit_price, subtotal) VALUES
+      ($1, $2, 1, 5.50, 5.50)
+    `, [refundOrder.rows[0].order_id, foods[20].food_id]);
+
+    await pool.query(`
+      INSERT INTO transaction (wallet_id, order_id, trsc_type, trsc_amt, description, date_of_trsc) VALUES
+      ($1, $2, 'PURCHASE', 5.50, 'Payment for order', NOW() - INTERVAL '3 days'),
+      ($1, $2, 'REFUND', 5.50, 'Refund for order', NOW() - INTERVAL '2 days')
+    `, [edbertWalletId, refundOrder.rows[0].order_id]);
 
     console.log('Database seeded successfully!');
   } catch (err) {
