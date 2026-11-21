@@ -7,6 +7,7 @@ const session = require('express-session');
 const foodStallsRouter = require('./routers/foodStalls.router');
 const foodMenusRouter = require('./routers/foodMenus.router');
 const cartRouter = require('./routers/cart.router');
+const orderSummaryRouter = require('./routers/orderSummary.router')
 const walletRouter = require('./routers/Wallet.router');
 const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
@@ -34,9 +35,7 @@ app.use('/api/foodMenus', foodMenusRouter);
 app.use('/api/cart', cartRouter);
 app.use('/wallet', walletRouter);
 app.use('/api/profile', profileRouter);
-
-// Mount after the shared authentication session middleware when integrating login.
-app.use('/auth/settings', settingsRouter);
+app.use('/api/orderSummary', orderSummaryRouter);
 
 app.use(
 	'/auth',
@@ -54,6 +53,9 @@ app.use(
 	}),
 	authRouter,
 );
+
+// Settings uses the session loaded by the /auth middleware above.
+app.use('/auth/settings', settingsRouter);
 
 app.use((req, res, next) => {
 	next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
