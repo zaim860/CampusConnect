@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transaction History | Campus Connect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/hero.css" />
+    <link rel="stylesheet" href="./css/pages/expenses.css" />
+  </head>
+  <body>
+    <!-- Sidebar is injected here by navbar.js -->
+    <div id="sidebar-container"></div>
+
+    <main class="main-content">
+      <!-- HERO BANNER -->
+      <div class="profile-hero">
+        <div class="hero-top-bar">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <h2>Transactions & Expense History</h2>
+          </div>
+
+          <div class="hero-icons">
+            <a href="/budget.html" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 8px;">
+              <i class="fa-solid fa-arrow-left"></i> Back to Wallet
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-stats-row">
+          <div class="hero-balance-group">
+            <p class="hero-balance-label">Current Wallet Balance</p>
+            <p class="hero-balance-val" id="heroWalletBalance">$0.00 SGD</p>
+          </div>
+          <div class="hero-actions-group">
+            <a href="/topup.html" class="btn-hero-action primary">
+              <i class="fa-solid fa-plus"></i> Top Up
+            </a>
+            <a href="/withdraw.html" class="btn-hero-action secondary">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="history-content">
+        <!-- 4 TOP SUMMARY CARDS -->
+        <section class="stat-cards-grid" aria-label="Financial Summary">
+          <div class="stat-card">
+            <div class="stat-card-icon green">
+              <i class="fa-solid fa-arrow-down"></i>
+            </div>
+            <div class="stat-card-info">
+              <span class="stat-card-val" id="statTotalTopup">$0.00</span>
+              <span class="stat-card-lbl">Total Topped Up</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-icon coral">
+              <i class="fa-solid fa-arrow-up"></i>
+            </div>
+            <div class="stat-card-info">
+              <span class="stat-card-val" id="statTotalOutflow">$0.00</span>
+              <span class="stat-card-lbl">Total Outflow / Spent</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-icon blue">
+              <i class="fa-solid fa-calendar-week"></i>
+            </div>
+            <div class="stat-card-info">
+              <span class="stat-card-val" id="statWeekSpent">$0.00</span>
+              <span class="stat-card-lbl">Spent (Last 7 Days)</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-icon purple">
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div class="stat-card-info">
+              <span class="stat-card-val" id="statTotalCount">0</span>
+              <span class="stat-card-lbl">Total Transactions</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAIN TRANSACTIONS CARD -->
+        <section class="card" aria-labelledby="txTitle">
+          <div class="card-head">
+            <h2 id="txTitle">
+              <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary-blue);"></i>
+              Transaction Activity
+            </h2>
+            <span id="recordCountBadge" style="font-size: 13px; color: var(--dark-grey); font-weight: 600;"></span>
+          </div>
+
+          <!-- TYPE FILTER TABS -->
+          <div class="type-tabs" role="tablist">
+            <button type="button" class="type-tab active" data-type="all">
+              <i class="fa-solid fa-list"></i> All Activity
+            </button>
+            <button type="button" class="type-tab active-topup" data-type="topup">
+              <i class="fa-solid fa-plus"></i> Top-Ups Only
+            </button>
+            <button type="button" class="type-tab active-withdraw" data-type="withdrawal">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i> Withdrawals Only
+            </button>
+            <button type="button" class="type-tab" data-type="expense">
+              <i class="fa-solid fa-utensils"></i> Purchases & Expenses
+            </button>
+          </div>
+
+          <!-- SEARCH & PERIOD CONTROLS -->
+          <div class="controls-bar">
+            <div class="search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                type="text"
+                id="searchTxInput"
+                class="search-input"
+                placeholder="Search by description, reference, or amount..."
+              />
+            </div>
+
+            <select id="timeFilterSelect" class="select-filter">
+              <option value="all">All Time</option>
+              <option value="month">This Month</option>
+              <option value="week">Past 7 Days</option>
+            </select>
+
+            <button type="button" id="refreshBtn" class="refresh-btn">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh
+            </button>
+          </div>
+
+          <!-- TRANSACTIONS LIST -->
+          <ul id="transactionList" class="transaction-list" aria-live="polite"></ul>
+        </section>
+      </div>
+    </main>
+
+    <script src="./js/components/navbar.js"></script>
+    <script src="./js/pages/expenses.js"></script>
+  </body>
+</html>
