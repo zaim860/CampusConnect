@@ -202,8 +202,9 @@ async function placeOrder() {
         }
 
         sessionStorage.removeItem('checkoutItemIds');
-        alert(`Order #${result.orderId} placed successfully!`);
-        window.location.assign('/profile.html');
+
+        // Go straight to the new order's summary page
+        window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
     } catch (error) {
         errorEl.textContent = error.message;
         errorEl.hidden = false;

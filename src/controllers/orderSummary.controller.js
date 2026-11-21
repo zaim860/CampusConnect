@@ -5,7 +5,12 @@ module.exports.getOrderSummary = async function (req, res, next) {
 
     try {
 
-        const memberId = 1; // Hardcoded for Sprint 2
+        const memberId = req.session?.memberId;
+
+        if (!memberId) {
+            return res.status(401).json({ error: "Please log in first." });
+        }
+
         const orderId = parseInt(req.params.orderId);
 
         if (!orderId) {
@@ -89,7 +94,12 @@ module.exports.cancelOrder = async function (req, res, next) {
 
     try {
 
-        const memberId = 1; // Hardcoded for Sprint 2
+        const memberId = req.session?.memberId;
+
+        if (!memberId) {
+            return res.status(401).json({ error: "Please log in first." });
+        }
+
         const orderId = parseInt(req.params.orderId);
 
         if (!orderId) {
