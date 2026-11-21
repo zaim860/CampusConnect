@@ -27,42 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
         renderBalance();
     });
 
-    async function loadBalance() {
-        try {
-            const res = await fetch("/wallet/me");
-            if (res.status === 401) { window.location.href = "/login.html"; return; }
-            if (!res.ok) throw new Error("wallet request failed");
-            const wallet = await res.json();
-            balance = parseFloat(wallet.wallet_balance) || 0;
-            balanceSub.textContent = balance === 0
-                ? "Your wallet is empty. Top up to start ordering."
-                : "Ready to spend at campus stalls.";
-        } catch (err) {
-            console.error(err);
-            balanceSub.textContent = "Couldn't load your balance. Please refresh.";
-        }
-        renderBalance();
-    }
-
     // =========================
     // TRANSACTIONS
-    // GET /wallet/me/transactions ->
-    // [{ type: 'topup'|'withdrawal'|'expense'|'refund', amount, description, created_at }]
-    // Returns null if the request fails (so we can show an error, not "no activity").
     // =========================
-    async function loadTransactions() {
-        try {
-            const res = await fetch("/wallet/me/transactions");
-            if (res.status === 401) { window.location.href = "/login.html"; return null; }
-            if (!res.ok) throw new Error("transactions request failed");
-            const data = await res.json();
-            return Array.isArray(data) ? data : [];
-        } catch (err) {
-            console.error("Error loading transactions:", err);
-            return null;
-        }
-    }
-
     const TYPES = {
         topup:      { icon: "fa-plus",                  label: "Top up",     sign: "+", cls: "in" },
         refund:     { icon: "fa-rotate-left",           label: "Refund",     sign: "+", cls: "in" },
@@ -147,15 +114,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================
-    // INIT
+    // INIT (via security code gate)
     // =========================
-    renderBalance();
-    renderWeek([]);
-    renderRecent([]);
-    loadBalance();
-    loadTransactions().then(list => {
-        if (list) list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        renderRecent(list);
-        renderWeek(list || []);
+    window.protectBudget(data => {
+        balance = Number(data.balance) || 0;
+        balanceSub.textContent = balance === 0
+            ? "Your wallet is empty. Top up to start ordering."
+            : "Ready to spend at campus stalls.";
+        const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
+        transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        renderBalance();
+        renderRecent(transactions);
+        renderWeek(transactions);
     });
 });

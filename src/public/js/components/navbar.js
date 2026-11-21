@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <i class="fa-solid fa-store"></i> <span>Food Stalls</span>
             </a>
 
-            <a class="nav-btn ${path.includes('/budget') ? 'active' : ''}" href="/budget.html">
+            <a class="nav-btn ${path.includes('/budget') || path.includes('/expenses') || path.includes('/topup') || path.includes('/withdraw') ? 'active' : ''}" href="/budget.html">
                 <i class="fa-solid fa-chart-pie"></i> <span>Budget Tracker</span>
             </a>
 
@@ -50,6 +50,9 @@ window.toggleSidebar = function() {
 
 window.logout = function(event) {
     if (event) event.preventDefault();
-    alert("Logging out of Campus Connect...");
-    window.location.href = '/login.html';
+    fetch('/auth/logout', { method: 'POST' }).finally(() => {
+        localStorage.removeItem('member_id');
+        sessionStorage.removeItem('member_id');
+        window.location.href = '/login.html';
+    });
 }
