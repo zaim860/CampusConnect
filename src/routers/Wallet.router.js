@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   getWalletByMemberId,
   getLatestStripePayment,
+  getTransactionsByMemberId,
   topUpWallet,
   withdrawFromWallet,
 } = require('../models/Wallet.model');
@@ -54,6 +55,24 @@ router.get('/:memberId', async (req, res, next) => {
       latestDepositAmount: latestDeposit ? parseFloat(latestDeposit.trsc_amt) : 0,
       latestStripeRef: latestDeposit ? latestDeposit.stripe_reference_id : null,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /wallet/:memberId/transactions
+ * Retrieve a member's transaction history (newest first) for the budget page.
+ */
+router.get('/:memberId/transactions', async (req, res, next) => {
+  try {
+    const memberId = Number(req.params.memberId);
+    if (isNaN(memberId)) {
+      return res.status(400).json({ error: 'Invalid member ID' });
+    }
+
+    const transactions = await getTransactionsByMemberId(memberId);
+    res.status(200).json(transactions);
   } catch (err) {
     next(err);
   }
