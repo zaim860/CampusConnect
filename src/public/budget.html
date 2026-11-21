@@ -8,13 +8,12 @@
     <link rel="stylesheet" href="./css/base.css" />
     <link rel="stylesheet" href="./css/hero.css" />
     <link rel="stylesheet" href="./css/pages/budget.css" />
-    <link rel="stylesheet" href="./css/pages/securityCode.css" />
   </head>
   <body>
     <!-- Sidebar is injected here by navbar.js -->
     <div id="sidebar-container"></div>
 
-    <main class="main-content" id="budgetDashboard" hidden>
+    <main class="main-content">
       <!-- HERO BANNER -->
       <div class="profile-hero">
         <div class="hero-top-bar">
@@ -22,7 +21,7 @@
             <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
               <i class="fa-solid fa-bars"></i>
             </button>
-            <h2 id="walletTitle" tabindex="-1">My Wallet</h2>
+            <h2>My Wallet</h2>
           </div>
 
           <div class="hero-icons">
@@ -96,7 +95,6 @@
     </main>
 
     <script src="./js/components/navbar.js"></script>
-    <script src="./js/pages/securityCode.js"></script>
     <script src="./js/pages/budget.js"></script>
   </body>
 </html>

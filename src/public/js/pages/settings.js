@@ -8,8 +8,7 @@ const saveButton = document.querySelector('#editor-save');
 const cancelButton = document.querySelector('#editor-cancel');
 const rows = document.querySelectorAll('button[data-field]');
 const valueHelp = document.querySelector('#value-help');
-const valueFields = document.querySelector('#settings-value-fields');
-const passcodeAction = document.querySelector('#payment-passcode');
+const passcodeRemoval = document.querySelector('#passcode-removal');
 const removePasscode = document.querySelector('#remove-passcode');
 
 const fields = {
@@ -26,7 +25,6 @@ const fields = {
 };
 
 let field;
-let removingPasscode;
 let settings;
 
 if (
@@ -58,8 +56,9 @@ function renderSettings(account) {
   document.querySelector('#phone-number').textContent = account.phoneLastDigits
     ? '\u2022\u2022\u2022\u2022 ' + account.phoneLastDigits
     : 'Optional';
-  passcodeAction.textContent = account.hasPaymentPasscode ? 'Change passcode' : 'Set passcode';
-  removePasscode.hidden = !account.hasPaymentPasscode;
+  document.querySelector('#payment-passcode').textContent = account.hasPaymentPasscode
+    ? 'Set'
+    : 'Optional';
   rows.forEach((row) => {
     row.disabled = false;
   });
@@ -76,32 +75,33 @@ async function loadSettings() {
   }
 }
 
+function updateEditorInputs() {
+  const removing = field === 'paymentPasscode' && removePasscode.checked;
+  valueInput.disabled = removing;
+  valueInput.required = field !== 'phoneNumber' && !removing;
+  confirmation.disabled = removing || (field !== 'password' && field !== 'paymentPasscode');
+  confirmation.required = !confirmation.disabled;
+  document.querySelector('#password-confirmation').hidden = confirmation.disabled;
+}
+
+removePasscode.addEventListener('change', updateEditorInputs);
+
 rows.forEach((row) => {
   row.addEventListener('click', () => {
     field = row.dataset.field;
-    removingPasscode = row.dataset.action === 'remove';
     const { label, type, autocomplete, min, max } = fields[field];
-    const isPasscode = field === 'paymentPasscode';
-    const isPhone = field === 'phoneNumber';
     form.reset();
     errorMessage.textContent = '';
-    document.querySelector('#editor-title').textContent = isPasscode
-      ? row.textContent.trim()
-      : `Change ${label.toLowerCase()}`;
-    saveButton.textContent = removingPasscode ? 'Remove passcode' : 'Save changes';
+    document.querySelector('#editor-title').textContent = `Change ${label.toLowerCase()}`;
     document.querySelector('#value-label').textContent = `New ${label.toLowerCase()}`;
-    valueFields.hidden = removingPasscode;
-    valueInput.disabled = removingPasscode;
-    valueInput.required = !isPhone && !removingPasscode;
     valueInput.type = type;
     valueInput.autocomplete = autocomplete;
     valueInput.minLength = min;
     valueInput.maxLength = max;
     valueInput.value = field === 'username' ? settings.username : '';
+    const isPasscode = field === 'paymentPasscode';
+    const isPhone = field === 'phoneNumber';
     valueInput.inputMode = isPasscode ? 'numeric' : '';
-    confirmation.disabled = removingPasscode || (field !== 'password' && !isPasscode);
-    confirmation.required = !confirmation.disabled;
-    document.querySelector('#password-confirmation').hidden = confirmation.disabled;
     confirmation.inputMode = valueInput.inputMode;
     confirmation.maxLength = isPasscode ? 6 : 72;
     if (isPasscode) {
@@ -109,6 +109,7 @@ rows.forEach((row) => {
     } else {
       valueInput.removeAttribute('pattern');
     }
+    passcodeRemoval.hidden = !isPasscode || !settings.hasPaymentPasscode;
     document.querySelector('#confirmation-label').textContent = isPasscode
       ? 'Confirm new payment passcode'
       : 'Confirm new password';
@@ -116,6 +117,7 @@ rows.forEach((row) => {
       ? 'Use six digits. Checkout integration is pending.'
       : 'Leave blank to remove your saved number.';
     valueHelp.hidden = !isPasscode && !isPhone;
+    updateEditorInputs();
     dialog.showModal();
   });
 });
@@ -128,7 +130,6 @@ dialog.addEventListener('close', () => form.reset());
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (saveButton.disabled) return;
   errorMessage.textContent = '';
   const { value, currentPassword } = Object.fromEntries(new FormData(form));
 
@@ -144,15 +145,12 @@ form.addEventListener('submit', async (event) => {
     const account = await requestSettings({
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ field, value: removingPasscode ? null : value, currentPassword }),
+      body: JSON.stringify({ field, value: valueInput.disabled ? null : value, currentPassword }),
     });
     if (account) {
       renderSettings(account);
       dialog.close();
-      statusMessage.textContent = removingPasscode
-        ? 'Payment passcode removed.'
-        : `${fields[field].label} updated.`;
-      if (removingPasscode) passcodeAction.focus();
+      statusMessage.textContent = `${fields[field].label} updated.`;
     }
   } catch (error) {
     errorMessage.textContent = error.message;

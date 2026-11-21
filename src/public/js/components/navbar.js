@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <i class="fa-solid fa-store"></i> <span>Food Stalls</span>
             </a>
 
-            <a class="nav-btn ${path.includes('/budget') || path.includes('/expenses') || path.includes('/topup') || path.includes('/withdraw') ? 'active' : ''}" href="/budget.html">
+            <a class="nav-btn ${path.includes('/budget') ? 'active' : ''}" href="/budget.html">
                 <i class="fa-solid fa-chart-pie"></i> <span>Budget Tracker</span>
             </a>
 

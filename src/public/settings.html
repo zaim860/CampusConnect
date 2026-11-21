@@ -38,28 +38,10 @@
           <button class="settings-row" type="button" data-field="password" disabled>
             <span>Change password</span>
           </button>
-          <div
-            class="settings-row settings-row-static settings-passcode"
-            role="group"
-            aria-labelledby="payment-passcode-label"
-          >
-            <p id="payment-passcode-label">Payment passcode</p>
-            <div class="passcode-actions">
-              <button id="payment-passcode" type="button" data-field="paymentPasscode" disabled>
-                Set passcode
-              </button>
-              <button
-                id="remove-passcode"
-                type="button"
-                data-field="paymentPasscode"
-                data-action="remove"
-                hidden
-                disabled
-              >
-                Remove passcode
-              </button>
-            </div>
-          </div>
+          <button class="settings-row" type="button" data-field="paymentPasscode" disabled>
+            <span>Payment passcode</span
+            ><span class="settings-value" id="payment-passcode">Optional</span>
+          </button>
         </section>
       </div>
     </main>
@@ -67,10 +49,13 @@
     <dialog id="settings-editor" aria-labelledby="editor-title">
       <form id="settings-form" method="dialog">
         <h2 id="editor-title"></h2>
-        <div id="settings-value-fields">
-          <label for="new-value" id="value-label"></label>
-          <input id="new-value" name="value" required />
-          <p id="value-help" hidden></p>
+        <label for="new-value" id="value-label"></label>
+        <input id="new-value" name="value" required />
+        <p id="value-help" hidden></p>
+        <div id="passcode-removal" hidden>
+          <label
+            ><input id="remove-passcode" type="checkbox" /> Remove saved payment passcode</label
+          >
         </div>
         <div id="password-confirmation" hidden>
           <label id="confirmation-label" for="confirm-password">Confirm new password</label>

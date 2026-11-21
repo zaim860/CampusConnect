@@ -1,146 +1,79 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Top Up Student Wallet | Campus Connect</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="./css/base.css" />
-    <link rel="stylesheet" href="./css/hero.css" />
-    <link rel="stylesheet" href="./css/pages/topup.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Up Student Wallet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/topup.css">
   </head>
   <body>
-    <!-- Sidebar is injected here by navbar.js -->
-    <div id="sidebar-container"></div>
+    <div class="topup-container">
+      <a href="/" class="nav-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
 
-    <main class="main-content">
-      <!-- HERO BANNER -->
-      <div class="profile-hero">
-        <div class="hero-top-bar">
-          <div style="display: flex; align-items: center; gap: 15px;">
-            <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
-              <i class="fa-solid fa-bars"></i>
-            </button>
-            <h2>Top Up Student Wallet</h2>
-          </div>
+      <h1><i class="fa-solid fa-wallet"></i> Top Up Student Wallet</h1>
+      <p>Add funds to your student budget wallet using Stripe Checkout.</p>
 
-          <div class="hero-icons">
-            <a href="/budget.html" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 8px;">
-              <i class="fa-solid fa-arrow-left"></i> Back to Wallet
-            </a>
-          </div>
+      <!-- Alert if Stripe is unconfigured -->
+      <div id="stripeWarning" class="alert alert-warning" style="display: none;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <strong>Stripe Secret Key Required:</strong> Please configure <code>STRIPE_SECRET_KEY</code> in your <code>.env.dev</code> file.
+      </div>
+
+      <!-- Current Wallet Summary -->
+      <div class="wallet-box">
+        <div>
+          <div class="wallet-balance-title">Current Wallet Balance</div>
+          <div class="wallet-balance-amount">$<span id="currentBalance">0.00</span> <span id="currencyBadge">SGD</span></div>
+          <div class="projected-text">New Balance after Top-Up: <strong>$<span id="projectedBalance">50.00</span></strong></div>
         </div>
-
-        <div class="hero-stats-row">
-          <div class="hero-balance-group">
-            <p class="hero-balance-label">Current Available Balance</p>
-            <p class="hero-balance-val">$<span id="currentBalance">0.00</span> <small style="font-size: 18px; font-weight: 500;" id="currencyBadge">SGD</small></p>
-            <p class="hero-projected">Projected Balance after Top-Up: <strong>$<span id="projectedBalance">50.00</span></strong></p>
-          </div>
-          <div>
-            <a href="/expenses.html" style="color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.15); padding: 10px 18px; border-radius: 10px;">
-              <i class="fa-solid fa-clock-rotate-left"></i> Transaction History
-            </a>
-          </div>
+        <div style="font-size: 38px; color: #007bff;">
+          <i class="fa-solid fa-credit-card"></i>
         </div>
       </div>
 
-      <div class="page-content-wrap">
-        <!-- TOP OVERVIEW / STATUS CARD -->
-        <div class="topup-overview-card">
-          <div class="overview-left">
-            <div class="overview-icon-badge">
-              <i class="fa-solid fa-wallet"></i>
-            </div>
-            <div>
-              <div class="overview-title">Instant Wallet Reload</div>
-              <div class="overview-amount">
-                Safe & Fast with Stripe
-                <span class="currency-pill">Cards & Pay</span>
-              </div>
-            </div>
-          </div>
-          <div style="font-size: 13px; color: var(--dark-grey); text-align: right;">
-            <span>Min: $1.00</span> • <span>Max: $1,000.00</span>
+      <!-- Top Up Form -->
+      <form id="topUpForm">
+        <div class="form-group">
+          <label>Select Preset Amount:</label>
+          <div class="preset-buttons">
+            <button type="button" class="preset-btn" data-amount="10">+$10</button>
+            <button type="button" class="preset-btn" data-amount="25">+$25</button>
+            <button type="button" class="preset-btn active" data-amount="50">+$50</button>
+            <button type="button" class="preset-btn" data-amount="100">+$100</button>
           </div>
         </div>
 
-        <!-- Warning if Stripe is unconfigured -->
-        <div id="stripeWarning" class="alert-box warning" style="display: none;">
-          <i class="fa-solid fa-triangle-exclamation" style="font-size: 18px;"></i>
-          <div>
-            <strong>Stripe Secret Key Required:</strong> Please configure <code>STRIPE_SECRET_KEY</code> in your <code>.env.dev</code> file.
+        <div class="form-group">
+          <label for="customAmountInput">Custom Amount (Range: $1.00 - $1,000.00):</label>
+          <div class="input-with-symbol">
+            <span class="currency-symbol">$</span>
+            <input
+              type="number"
+              id="customAmountInput"
+              name="amount"
+              min="1.00"
+              max="1000.00"
+              step="any"
+              value="50.00"
+              required
+            />
           </div>
+          <div class="range-hint">Enter any custom amount between $1.00 and $1,000.00 SGD.</div>
         </div>
 
-        <!-- MAIN TOP-UP CARD -->
-        <section class="card" aria-labelledby="topUpCardTitle">
-          <h3 class="card-title" id="topUpCardTitle">
-            <i class="fa-solid fa-credit-card" style="color: var(--primary-blue);"></i>
-            Select Top-Up Amount
-          </h3>
+        <div class="form-group">
+          <label for="topupNote">Top-Up Purpose / Note (Optional):</label>
+          <input type="text" id="topupNote" placeholder="e.g. Campus Meals & Transit Budget" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" />
+        </div>
 
-          <form id="topUpForm">
-            <!-- Preset Chips -->
-            <div class="form-group">
-              <label>Quick Preset Amounts:</label>
-              <div class="preset-chips-grid">
-                <button type="button" class="preset-chip preset-btn" data-amount="10">+$10</button>
-                <button type="button" class="preset-chip preset-btn" data-amount="25">+$25</button>
-                <button type="button" class="preset-chip preset-btn active" data-amount="50">+$50</button>
-                <button type="button" class="preset-chip preset-btn" data-amount="100">+$100</button>
-              </div>
-            </div>
+        <button type="submit" id="submitBtn" class="submit-btn">
+          <i class="fa-brands fa-stripe"></i>
+          <span id="btnText">Pay with Stripe ($50.00 SGD)</span>
+        </button>
+      </form>
+    </div>
 
-            <!-- Custom Amount Input -->
-            <div class="form-group">
-              <label for="customAmountInput">Or Enter Custom Amount ($1.00 – $1,000.00):</label>
-              <div class="input-with-symbol">
-                <span class="currency-sym">$</span>
-                <input
-                  type="number"
-                  id="customAmountInput"
-                  name="amount"
-                  class="form-input"
-                  min="1.00"
-                  max="1000.00"
-                  step="any"
-                  value="50.00"
-                  required
-                />
-              </div>
-              <div class="input-hint">Funds are credited immediately upon successful Stripe checkout.</div>
-            </div>
-
-            <!-- Optional Note -->
-            <div class="form-group">
-              <label for="topupNote">Top-Up Note / Purpose (Optional):</label>
-              <input
-                type="text"
-                id="topupNote"
-                name="description"
-                class="form-input"
-                style="font-size: 14px; padding-left: 16px;"
-                placeholder="e.g. Weekly meal allowance, Exam week snacks"
-              />
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" id="submitBtn" class="btn-submit-pay">
-              <i class="fa-solid fa-lock"></i>
-              <span id="btnText">Pay with Stripe ($50.00 SGD)</span>
-            </button>
-
-            <div class="security-note">
-              <i class="fa-solid fa-shield-halved"></i>
-              <span>Secured by Stripe 256-bit SSL encryption. Test card: <code>4242 4242 4242 4242</code></span>
-            </div>
-          </form>
-        </section>
-      </div>
-    </main>
-
-    <script src="./js/components/navbar.js"></script>
     <script>
       let currentBalance = 0.00;
       let activeCurrency = 'SGD';
@@ -155,6 +88,7 @@
       const stripeWarning = document.getElementById('stripeWarning');
 
       // Helper: Automatically resolves the logged-in member's ID
+      // When the login branch is merged, this seamlessly picks up the authenticated user
       function getAuthenticatedMemberId() {
         return (
           window.loggedInMemberId ||
@@ -207,7 +141,7 @@
             currencyBadgeEl.textContent = activeCurrency;
           }
           if (!config.isConfigured) {
-            stripeWarning.style.display = 'flex';
+            stripeWarning.style.display = 'block';
           }
 
           // 2. Fetch current wallet balance
