@@ -11,6 +11,10 @@ document.addEventListener('DOMContentLoaded', () => {
 async function fetchCartData() {
     try {
         const response = await fetch('/api/cart/data', { cache: 'no-store' });
+        if (response.status === 401) {
+            window.location.assign('/login.html');
+            return;
+        }
         const data = await response.json();
         if (response.ok) {
             renderCartTable(data.items);
@@ -126,7 +130,16 @@ async function deleteItem(cartItemId) {
 }
 
 function proceedToCheckout() {
-    alert("Proceeding to payment!");
+    const selectedIds = Array.from(document.querySelectorAll('.item-checkbox:checked'))
+        .map(cb => parseInt(cb.value));
+
+    if (selectedIds.length === 0) {
+        alert("Please select at least one item to checkout.");
+        return;
+    }
+
+    sessionStorage.setItem('checkoutItemIds', JSON.stringify(selectedIds));
+    window.location.assign('/checkout.html');
 }
 
 async function addToCart(foodId) {

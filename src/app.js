@@ -28,18 +28,7 @@ app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'public', '
 // Browsers automatically request /favicon.ico — return 204 (no content) to avoid 404 noise.
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-
-app.use('/api/foodStalls', foodStallsRouter);
-app.use('/api/foodMenus', foodMenusRouter);
-app.use('/api/cart', cartRouter);
-app.use('/wallet', walletRouter);
-app.use('/api/profile', profileRouter);
-
-// Mount after the shared authentication session middleware when integrating login.
-app.use('/auth/settings', settingsRouter);
-
 app.use(
-	'/auth',
 	session({
 		name: 'campus.sid',
 		secret: process.env.SESSION_SECRET,
@@ -52,8 +41,15 @@ app.use(
 			maxAge: 8 * 60 * 60 * 1000,
 		},
 	}),
-	authRouter,
 );
+
+app.use('/api/foodStalls', foodStallsRouter);
+app.use('/api/foodMenus', foodMenusRouter);
+app.use('/api/cart', cartRouter);
+app.use('/wallet', walletRouter);
+app.use('/api/profile', profileRouter);
+app.use('/auth', authRouter);
+app.use('/auth/settings', settingsRouter);
 
 app.use((req, res, next) => {
 	next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
