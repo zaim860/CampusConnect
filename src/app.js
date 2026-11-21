@@ -38,7 +38,6 @@ app.use('/api/profile', profileRouter);
 app.use('/api/orderSummary', orderSummaryRouter);
 
 app.use(
-	'/auth',
 	session({
 		name: 'campus.sid',
 		secret: process.env.SESSION_SECRET,
@@ -51,10 +50,15 @@ app.use(
 			maxAge: 8 * 60 * 60 * 1000,
 		},
 	}),
-	authRouter,
 );
 
 // Settings uses the session loaded by the /auth middleware above.
+app.use('/api/foodStalls', foodStallsRouter);
+app.use('/api/foodMenus', foodMenusRouter);
+app.use('/api/cart', cartRouter);
+app.use('/wallet', walletRouter);
+app.use('/api/profile', profileRouter);
+app.use('/auth', authRouter);
 app.use('/auth/settings', settingsRouter);
 
 app.use((req, res, next) => {

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Campus Connect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/pages/checkout.css">
+    <script src="/js/pages/checkout.js" defer></script>
+</head>
+<body class="checkout-page">
+    <header class="checkout-header">
+        <div class="header-inner">
+            <a href="/cart.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Checkout
+            </a>
+        </div>
+    </header>
+
+    <main class="checkout-grid">
+        <!-- Left Column: Details & Items -->
+        <!-- Left Column: Details & Items -->
+        <div class="checkout-left">
+            <!-- 1. Stall Location -->
+            <section class="checkout-card">
+                <div class="card-title">
+                    <i class="fa-solid fa-location-dot icon-pin"></i> Stall Location
+                </div>
+                <div id="stall-locations" class="card-subtext">Loading stall locations...</div>
+            </section>
+
+            <!-- 2. Order Summary -->
+            <section class="checkout-card">
+                <div class="section-label">Order Summary</div>
+                <div id="order-items-list">
+                    <p class="card-subtext">Loading items...</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column: Voucher, Payment & Totals -->
+        <div class="checkout-right">
+            <!-- 3. Pickup Time -->
+            <section class="checkout-card">
+                <div class="card-title">
+                    <i class="fa-solid fa-clock icon-clock"></i> Pickup Time
+                </div>
+                <div id="pickup-estimate" class="card-subtext" style="margin-bottom: 10px;">
+                    Estimated Ready: In 10-15 mins
+                </div>
+                <select id="pickup-time-select" class="checkout-select">
+                    <option value="ASAP">ASAP (10-15 mins)</option>
+                    <option value="+30m">In 30 minutes</option>
+                    <option value="+1h">In 1 hour</option>
+                    <option value="12:00 PM">Lunch (12:00 PM)</option>
+                    <option value="01:00 PM">Lunch (1:00 PM)</option>
+                </select>
+            </section>
+            
+            <!-- 4. Apply Voucher (Input) -->
+            <section class="checkout-card">
+                <div class="card-title" style="margin-bottom: 12px;">
+                    <i class="fa-solid fa-ticket icon-voucher"></i> Apply Voucher
+                </div>
+                <div class="voucher-input-group">
+                    <input
+                        type="text"
+                        id="voucher-input"
+                        class="voucher-input"
+                        placeholder="Enter FAS voucher code"
+                        autocomplete="off"
+                    >
+                    <button type="button" id="apply-voucher-btn" class="voucher-btn">Apply</button>
+                </div>
+                <div id="voucher-msg" class="voucher-msg" hidden></div>
+            </section>
+
+            <!-- 5. Payment Option (Campus Wallet) -->
+            <section class="checkout-card">
+                <div class="flex-between">
+                    <div class="card-title">
+                        <i class="fa-solid fa-wallet icon-wallet"></i> Payment Option
+                    </div>
+                    <div class="wallet-badge">
+                        Campus Wallet (<span id="wallet-balance">$0.00</span>)
+                    </div>
+                </div>
+                <div id="wallet-status" class="card-subtext">Checking wallet balance...</div>
+            </section>
+
+            <!-- 6. Totals & Place Order -->
+            <section class="checkout-card">
+                <div class="summary-row">
+                    <span>Food Subtotal</span>
+                    <span id="subtotal-amount">$0.00</span>
+                </div>
+                <div class="summary-row discount-row" id="discount-row" hidden>
+                    <span>FAS Voucher Discount (20%)</span>
+                    <span id="discount-amount">-$0.00</span>
+                </div>
+
+                <hr class="summary-divider">
+
+                <div class="total-bar">
+                    <div class="total-label">Total Payment</div>
+                    <div id="final-total" class="total-price">$0.00</div>
+                </div>
+
+                <button id="place-order-btn" class="place-order-btn">Place Order</button>
+                <p id="checkout-error" class="checkout-error" hidden></p>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
