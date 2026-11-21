@@ -8,7 +8,6 @@ const {
   topUpWallet,
   withdrawFromWallet,
 } = require('../models/Wallet.model');
-const { getMemberTransactions } = require('../models/Expense.model');
 
 // Initialize Stripe client
 const stripeKey = process.env.STRIPE_SECRET_KEY || '';
@@ -81,7 +80,6 @@ router.get('/:memberId/transactions', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid member ID' });
     }
 
-    const transactions = await getMemberTransactions(memberId);
     const transactions = await getTransactionsByMemberId(memberId);
     res.status(200).json(transactions);
   } catch (err) {
