@@ -35,42 +35,14 @@ document.addEventListener("DOMContentLoaded", () => {
         withdrawal: { icon: "fa-arrow-up-from-bracket",   label: "Withdrawal", sign: "-", cls: "" },
         refund:     { icon: "fa-arrow-rotate-left",       label: "Refund",     sign: "+", cls: "in" },
         expense:    { icon: "fa-utensils",                label: "Expense",    sign: "-", cls: "" }
-    // GET /wallet/:memberId/transactions ->
-    // [{ type: 'topup'|'withdrawal'|'expense'|'refund', amount, description, created_at }]
-    // Returns null if the request fails (so we can show an error, not "no activity").
-    // =========================
-    async function loadTransactions() {
-        try {
-            const res = await fetch(`/wallet/${getMemberId()}/transactions`);
-            if (!res.ok) throw new Error("transactions request failed");
-            const data = await res.json();
-            return Array.isArray(data) ? data : [];
-        } catch (err) {
-            console.error("Error loading transactions:", err);
-            return null;
-        }
-    }
-
-    const TYPES = {
-        topup:      { icon: "fa-plus",                  label: "Top up",     sign: "+", cls: "in" },
-        refund:     { icon: "fa-rotate-left",           label: "Refund",     sign: "+", cls: "in" },
-        withdrawal: { icon: "fa-arrow-up-from-bracket", label: "Withdrawal", sign: "-", cls: "" },
-        expense:    { icon: "fa-utensils",              label: "Expense",    sign: "-", cls: "" }
     };
 
     function renderRecent(list) {
         txList.innerHTML = "";
-
-        if (list === null) {
-            txList.innerHTML = `<li class="empty">Couldn't load your activity.<br>Please refresh the page.</li>`;
-            return;
-        }
-
         if (list.length === 0) {
             txList.innerHTML = `<li class="empty">No activity yet.<br><a href="/topup.html">Top up your wallet</a> to get started.</li>`;
             return;
         }
-
         list.slice(0, 5).forEach(tx => {
             const t = TYPES[tx.type] || TYPES.expense;
             const li = document.createElement("li");
@@ -142,16 +114,5 @@ document.addEventListener("DOMContentLoaded", () => {
         renderBalance();
         renderRecent(data.transactions);
         renderWeek(data.transactions);
-    // =========================
-    // INIT
-    // =========================
-    renderBalance();
-    renderWeek([]);
-    renderRecent([]);
-    loadBalance();
-    loadTransactions().then(list => {
-        if (list) list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        renderRecent(list);
-        renderWeek(list || []);
     });
 });

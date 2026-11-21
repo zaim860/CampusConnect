@@ -12,7 +12,6 @@ const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
 const authRouter = require('./routers/Auth.router');
 const securityCodeRouter = require('./routers/securityCode.router');
-const expenseRouter = require('./routers/Expense.router');
 
 const app = express();
 
@@ -36,7 +35,6 @@ app.use('/api/foodMenus', foodMenusRouter);
 app.use('/api/cart', cartRouter);
 app.use('/wallet', walletRouter);
 app.use('/api/profile', profileRouter);
-app.use('/api/expenses', expenseRouter);
 
 app.use(
 	['/auth', '/api/budget'],
@@ -57,8 +55,6 @@ app.use(
 app.use('/auth', authRouter);
 app.use('/auth/settings', settingsRouter);
 app.use('/api/budget', securityCodeRouter);
-// Settings uses the session loaded by the /auth middleware above.
-app.use('/auth/settings', settingsRouter);
 
 app.use((req, res, next) => {
 	next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
