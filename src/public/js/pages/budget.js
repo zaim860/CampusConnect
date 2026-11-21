@@ -9,28 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let balance = 0;
     let hidden = localStorage.getItem("wallet_hidden") === "1";
 
-    async function getMemberId() {
-        if (window.loggedInMemberId) return window.loggedInMemberId;
-        const stored = localStorage.getItem("member_id") || sessionStorage.getItem("member_id");
-        if (stored) {
-            window.loggedInMemberId = Number(stored);
-            return window.loggedInMemberId;
-        }
-        try {
-            const res = await fetch("/auth/me");
-            if (res.ok) {
-                const data = await res.json();
-                if (data && data.member && data.member.member_id) {
-                    window.loggedInMemberId = data.member.member_id;
-                    sessionStorage.setItem("member_id", String(data.member.member_id));
-                    return window.loggedInMemberId;
-                }
-            }
-        } catch {}
-        window.location.href = "/login.html";
-        return null;
-    }
-
     const money = n => `$${Number(n || 0).toFixed(2)}`;
 
     // =========================
@@ -49,44 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
         renderBalance();
     });
 
-    async function loadBalance() {
-        try {
-            const memberId = await getMemberId();
-            if (!memberId) return;
-            const res = await fetch(`/wallet/${memberId}`);
-            if (!res.ok) throw new Error("wallet request failed");
-            const wallet = await res.json();
-            balance = parseFloat(wallet.wallet_balance) || 0;
-            balanceSub.textContent = balance === 0
-                ? "Your wallet is empty. Top up to start ordering."
-                : "Ready to spend at campus stalls.";
-        } catch (err) {
-            console.error(err);
-            balanceSub.textContent = "Couldn't load your balance. Please refresh.";
-        }
-        renderBalance();
-    }
-
     // =========================
     // TRANSACTIONS
-    // GET /wallet/:memberId/transactions ->
-    // [{ type: 'topup'|'withdrawal'|'expense'|'refund', amount, description, created_at }]
-    // Returns null if the request fails (so we can show an error, not "no activity").
     // =========================
-    async function loadTransactions() {
-        try {
-            const memberId = await getMemberId();
-            if (!memberId) return [];
-            const res = await fetch(`/wallet/${memberId}/transactions`);
-            if (!res.ok) throw new Error("transactions not available");
-            const data = await res.json();
-            return Array.isArray(data) ? data : [];
-        } catch (err) {
-            console.error("Error loading transactions:", err);
-            return null;
-        }
-    }
-
     const TYPES = {
         topup:      { icon: "fa-plus",                  label: "Top up",     sign: "+", cls: "in" },
         refund:     { icon: "fa-rotate-left",           label: "Refund",     sign: "+", cls: "in" },
@@ -171,15 +114,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================
-    // INIT
+    // INIT (via security code gate)
     // =========================
-    renderBalance();
-    renderWeek([]);
-    renderRecent([]);
-    loadBalance();
-    loadTransactions().then(list => {
-        if (list) list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        renderRecent(list);
-        renderWeek(list || []);
+    window.protectBudget(data => {
+        balance = Number(data.balance) || 0;
+        balanceSub.textContent = balance === 0
+            ? "Your wallet is empty. Top up to start ordering."
+            : "Ready to spend at campus stalls.";
+        const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
+        transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        renderBalance();
+        renderRecent(transactions);
+        renderWeek(transactions);
     });
 });
