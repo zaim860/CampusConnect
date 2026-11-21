@@ -12,6 +12,7 @@ const walletRouter = require('./routers/Wallet.router');
 const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
 const authRouter = require('./routers/Auth.router');
+const securityCodeRouter = require('./routers/securityCode.router');
 
 const app = express();
 

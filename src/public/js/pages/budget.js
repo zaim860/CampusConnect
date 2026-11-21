@@ -27,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderBalance();
     });
 
+<<<<<<< HEAD
     async function loadBalance() {
         try {
             const res = await fetch("/wallet/me");
@@ -68,6 +69,16 @@ document.addEventListener("DOMContentLoaded", () => {
         refund:     { icon: "fa-rotate-left",           label: "Refund",     sign: "+", cls: "in" },
         withdrawal: { icon: "fa-arrow-up-from-bracket", label: "Withdrawal", sign: "-", cls: "" },
         expense:    { icon: "fa-utensils",              label: "Expense",    sign: "-", cls: "" }
+=======
+    // =========================
+    // TRANSACTIONS
+    // =========================
+    const TYPES = {
+        topup:      { icon: "fa-plus",                    label: "Top up",     sign: "+", cls: "in" },
+        withdrawal: { icon: "fa-arrow-up-from-bracket",   label: "Withdrawal", sign: "-", cls: "" },
+        refund:     { icon: "fa-arrow-rotate-left",       label: "Refund",     sign: "+", cls: "in" },
+        expense:    { icon: "fa-utensils",                label: "Expense",    sign: "-", cls: "" }
+>>>>>>> origin/budget-rachel
     };
 
     function renderRecent(list) {
@@ -146,6 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+<<<<<<< HEAD
     // =========================
     // INIT
     // =========================
@@ -157,5 +169,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (list) list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         renderRecent(list);
         renderWeek(list || []);
+=======
+    window.protectBudget(data => {
+        balance = Number(data.balance);
+        balanceSub.textContent = balance === 0
+            ? "Your wallet is empty. Top up to start ordering."
+            : "Ready to spend at campus stalls.";
+        renderBalance();
+        renderRecent(data.transactions);
+        renderWeek(data.transactions);
+>>>>>>> origin/budget-rachel
     });
 });
