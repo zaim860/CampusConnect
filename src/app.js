@@ -13,6 +13,7 @@ const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
 const authRouter = require('./routers/Auth.router');
 const securityCodeRouter = require('./routers/securityCode.router');
+const expenseRouter = require('./routers/Expense.router');
 
 const app = express();
 
@@ -26,11 +27,11 @@ const requireAuth = (req, res, next) =>
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-// Session now runs for EVERY request (it used to be only on /auth)
+// Session runs for EVERY request
 app.use(
 	session({
 		name: 'campus.sid',
-		secret: process.env.SESSION_SECRET,
+		secret: process.env.SESSION_SECRET || 'campus-connect-session-secret',
 		resave: false,
 		saveUninitialized: false,
 		cookie: {
@@ -90,6 +91,8 @@ app.use('/api/foodStalls', foodStallsRouter);
 app.use('/api/foodMenus', foodMenusRouter);
 app.use('/api/cart', requireAuth, cartRouter);
 app.use('/api/profile', requireAuth, profileRouter);
+app.use('/api/expenses', requireAuth, expenseRouter);
+app.use('/api/budget', requireAuth, securityCodeRouter);
 
 app.use('/auth/settings', requireAuth, settingsRouter);
 app.use('/auth', authRouter);

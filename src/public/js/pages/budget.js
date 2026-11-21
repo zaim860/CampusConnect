@@ -28,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     async function loadBalance() {
         try {
             const res = await fetch("/wallet/me");
@@ -64,11 +65,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+=======
+    // =========================
+    // TRANSACTIONS
+    // =========================
+>>>>>>> origin/budget-kaiyu
     const TYPES = {
         topup:      { icon: "fa-plus",                  label: "Top up",     sign: "+", cls: "in" },
         refund:     { icon: "fa-rotate-left",           label: "Refund",     sign: "+", cls: "in" },
         withdrawal: { icon: "fa-arrow-up-from-bracket", label: "Withdrawal", sign: "-", cls: "" },
         expense:    { icon: "fa-utensils",              label: "Expense",    sign: "-", cls: "" }
+<<<<<<< HEAD
 =======
     // =========================
     // TRANSACTIONS
@@ -79,6 +86,8 @@ document.addEventListener("DOMContentLoaded", () => {
         refund:     { icon: "fa-arrow-rotate-left",       label: "Refund",     sign: "+", cls: "in" },
         expense:    { icon: "fa-utensils",                label: "Expense",    sign: "-", cls: "" }
 >>>>>>> origin/budget-rachel
+=======
+>>>>>>> origin/budget-kaiyu
     };
 
     function renderRecent(list) {
@@ -159,8 +168,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <<<<<<< HEAD
     // =========================
-    // INIT
+    // INIT (via security code gate)
     // =========================
+<<<<<<< HEAD
     renderBalance();
     renderWeek([]);
     renderRecent([]);
@@ -179,5 +189,17 @@ document.addEventListener("DOMContentLoaded", () => {
         renderRecent(data.transactions);
         renderWeek(data.transactions);
 >>>>>>> origin/budget-rachel
+=======
+    window.protectBudget(data => {
+        balance = Number(data.balance) || 0;
+        balanceSub.textContent = balance === 0
+            ? "Your wallet is empty. Top up to start ordering."
+            : "Ready to spend at campus stalls.";
+        const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
+        transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        renderBalance();
+        renderRecent(transactions);
+        renderWeek(transactions);
+>>>>>>> origin/budget-kaiyu
     });
 });

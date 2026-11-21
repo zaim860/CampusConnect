@@ -348,7 +348,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-    // Remove the old message as soon as the user edits the search
     searchInput.addEventListener("input", clearFeedback);
+
+    async function loadHomeWallet() {
+        const walletEl = document.getElementById("walletAmount");
+        if (!walletEl) return;
+        try {
+            const authRes = await fetch("/auth/me");
+            if (!authRes.ok) return;
+            const authData = await authRes.json();
+            const memberId = authData?.member?.member_id;
+            if (!memberId) return;
+            const res = await fetch(`/wallet/${memberId}`);
+            if (res.ok) {
+                const wallet = await res.json();
+                walletEl.textContent = `$${Number(wallet.wallet_balance || 0).toFixed(2)}`;
+            }
+        } catch {}
+    }
+    loadHomeWallet();
 
 });
