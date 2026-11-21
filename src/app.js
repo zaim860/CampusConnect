@@ -37,9 +37,6 @@ app.use('/wallet', walletRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/expenses', expenseRouter);
 
-// Mount after the shared authentication session middleware when integrating login.
-app.use('/auth/settings', settingsRouter);
-
 app.use(
 	'/auth',
 	session({
@@ -56,6 +53,9 @@ app.use(
 	}),
 	authRouter,
 );
+
+// Settings uses the session loaded by the /auth middleware above.
+app.use('/auth/settings', settingsRouter);
 
 app.use((req, res, next) => {
 	next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));

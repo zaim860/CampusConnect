@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   getWalletByMemberId,
   getLatestStripePayment,
+  getTransactionsByMemberId,
   topUpWallet,
   withdrawFromWallet,
 } = require('../models/Wallet.model');
@@ -63,6 +64,7 @@ router.get('/:memberId', async (req, res, next) => {
 /**
  * GET /wallet/:memberId/transactions
  * Retrieve all transactions (top-ups, withdrawals, expenses) formatted for the budget page.
+ * Retrieve a member's transaction history (newest first) for the budget page.
  */
 router.get('/:memberId/transactions', async (req, res, next) => {
   try {
@@ -72,6 +74,7 @@ router.get('/:memberId/transactions', async (req, res, next) => {
     }
 
     const transactions = await getMemberTransactions(memberId);
+    const transactions = await getTransactionsByMemberId(memberId);
     res.status(200).json(transactions);
   } catch (err) {
     next(err);

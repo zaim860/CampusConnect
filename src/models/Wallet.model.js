@@ -64,6 +64,39 @@ async function getLatestStripePayment(walletId) {
 }
 
 /**
+ * Retrieve a member's transactions (newest first), shaped for the budget page.
+ * DB types are mapped to the types budget.js understands:
+ * topup | withdrawal | expense | refund
+ */
+async function getTransactionsByMemberId(memberId, limit = 200) {
+  const query = `
+    SELECT t.trsc_id, t.trsc_type, t.trsc_amt, t.description, t.date_of_trsc
+    FROM transaction t
+    JOIN wallet w ON t.wallet_id = w.wallet_id
+    WHERE w.member_id = $1
+    ORDER BY t.date_of_trsc DESC
+    LIMIT $2
+  `;
+  const { rows } = await pool.query(query, [memberId, limit]);
+
+  const typeMap = {
+    TOP_UP: 'topup',
+    WITHDRAWAL: 'withdrawal',
+    PURCHASE: 'expense',
+    EXPENSE: 'expense',
+    REFUND: 'refund',
+  };
+
+  return rows.map((r) => ({
+    id: r.trsc_id,
+    type: typeMap[r.trsc_type] || 'expense',
+    amount: r.trsc_amt,
+    description: r.description,
+    created_at: r.date_of_trsc,
+  }));
+}
+
+/**
  * Atomically top up a wallet balance in the wallet table AND record in transaction.
  */
 async function topUpWallet({
@@ -218,6 +251,7 @@ module.exports = {
   getWalletByMemberId,
   getWalletById,
   getLatestStripePayment,
+  getTransactionsByMemberId,
   topUpWallet,
   withdrawFromWallet,
 };
