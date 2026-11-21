@@ -16,30 +16,18 @@ const expenseRouter = require('./routers/Expense.router');
 
 const app = express();
 
-// Parse incoming JSON request bodies (e.g. from POST/PUT requests)
-// Added 50mb limit to support Base64 profile picture uploads
+// Blocks API calls when nobody is logged in
+const requireAuth = (req, res, next) =>
+	req.session.memberId
+		? next()
+		: res.status(401).json({ error: 'Please log in.' });
+
+// Parse incoming JSON request bodies (50mb for Base64 profile pictures)
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-// Serve static files (HTML, CSS, JS, images) from the 'public' folder.
-// e.g. src/public/index.html is accessible at http://localhost:<port>/
-app.use(express.static(path.join(__dirname, 'public')));
-
-app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'public', 'settings.html')));
-
-// Browsers automatically request /favicon.ico — return 204 (no content) to avoid 404 noise.
-app.get('/favicon.ico', (req, res) => res.status(204).end());
-
-
-app.use('/api/foodStalls', foodStallsRouter);
-app.use('/api/foodMenus', foodMenusRouter);
-app.use('/api/cart', cartRouter);
-app.use('/wallet', walletRouter);
-app.use('/api/profile', profileRouter);
-app.use('/api/expenses', expenseRouter);
-
+// Session runs for EVERY request
 app.use(
-	['/auth', '/api/budget'],
 	session({
 		name: 'campus.sid',
 		secret: process.env.SESSION_SECRET,
@@ -54,11 +42,59 @@ app.use(
 	}),
 );
 
+// Default route: home if logged in, login if not
+app.get('/', (req, res) =>
+	res.redirect(req.session.memberId ? '/index.html' : '/login.html'),
+);
+
+// Page gate: only login/register are public HTML pages
+const PUBLIC_PAGES = new Set(['/login.html', '/register.html']);
+app.use((req, res, next) => {
+	if (req.method !== 'GET') return next();
+	if (!req.path.endsWith('.html') && req.path !== '/settings') return next();
+
+	res.set('Cache-Control', 'no-store'); // back button won't show pages after logout
+	const loggedIn = !!req.session.memberId;
+
+	if (PUBLIC_PAGES.has(req.path)) {
+		return loggedIn ? res.redirect('/index.html') : next();
+	}
+	return loggedIn ? next() : res.redirect('/login.html');
+});
+
+// CSS/JS/images stay public (the login page needs them).
+// index:false so "/" uses the route above instead of serving index.html directly.
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+
+app.get('/settings', (req, res) =>
+	res.sendFile(path.join(__dirname, 'public', 'settings.html')),
+);
+
+// Browsers automatically request /favicon.ico, so return 204 to avoid 404 noise.
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
+// Wallet: "me" resolves to the logged-in member; other members' IDs are refused
+app.use('/wallet', requireAuth, (req, res, next) => {
+	const me = String(req.session.memberId);
+	const first = req.url.match(/^\/([^/?]+)/)?.[1];
+	if (first === 'me') {
+		req.url = req.url.replace(/^\/me/, `/${me}`);
+	} else if (first && /^\d+$/.test(first) && first !== me) {
+		return res.status(403).json({ error: 'Forbidden' });
+	}
+	next();
+});
+app.use('/wallet', walletRouter);
+
+app.use('/api/foodStalls', foodStallsRouter);
+app.use('/api/foodMenus', foodMenusRouter);
+app.use('/api/cart', requireAuth, cartRouter);
+app.use('/api/profile', requireAuth, profileRouter);
+app.use('/api/expenses', requireAuth, expenseRouter);
+app.use('/api/budget', requireAuth, securityCodeRouter);
+
+app.use('/auth/settings', requireAuth, settingsRouter);
 app.use('/auth', authRouter);
-app.use('/auth/settings', settingsRouter);
-app.use('/api/budget', securityCodeRouter);
-// Settings uses the session loaded by the /auth middleware above.
-app.use('/auth/settings', settingsRouter);
 
 app.use((req, res, next) => {
 	next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));

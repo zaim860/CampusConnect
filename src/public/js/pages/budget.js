@@ -27,6 +27,26 @@ document.addEventListener("DOMContentLoaded", () => {
         renderBalance();
     });
 
+    async function loadBalance() {
+        try {
+            const res = await fetch("/wallet/me");
+            if (res.status === 401) { window.location.href = "/login.html"; return; }
+            if (!res.ok) throw new Error("wallet request failed");
+            const wallet = await res.json();
+            balance = parseFloat(wallet.wallet_balance) || 0;
+            balanceSub.textContent = balance === 0
+                ? "Your wallet is empty. Top up to start ordering."
+                : "Ready to spend at campus stalls.";
+        } catch (err) {
+            console.error(err);
+            balanceSub.textContent = "Couldn't load your balance. Please refresh.";
+        }
+        renderBalance();
+    }
+
+    // =========================
+    // TRANSACTIONS
+    // GET /wallet/me/transactions ->
     // =========================
     // TRANSACTIONS
     // =========================
@@ -41,7 +61,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================
     async function loadTransactions() {
         try {
-            const res = await fetch(`/wallet/${getMemberId()}/transactions`);
+            const res = await fetch("/wallet/me/transactions");
+            if (res.status === 401) { window.location.href = "/login.html"; return null; }
             if (!res.ok) throw new Error("transactions request failed");
             const data = await res.json();
             return Array.isArray(data) ? data : [];
