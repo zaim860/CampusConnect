@@ -11,6 +11,7 @@ const walletRouter = require('./routers/Wallet.router');
 const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
 const authRouter = require('./routers/Auth.router');
+const expenseRouter = require('./routers/Expense.router');
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/api/foodMenus', foodMenusRouter);
 app.use('/api/cart', cartRouter);
 app.use('/wallet', walletRouter);
 app.use('/api/profile', profileRouter);
+app.use('/api/expenses', expenseRouter);
 
 app.use(
 	'/auth',

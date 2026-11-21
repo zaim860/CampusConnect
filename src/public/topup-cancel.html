@@ -1,29 +1,67 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Top-Up Cancelled</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="./css/topup.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Top-Up Cancelled | Campus Connect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/hero.css" />
+    <link rel="stylesheet" href="./css/pages/topup.css" />
   </head>
   <body>
-    <div class="topup-container" style="text-align: center; margin-top: 40px;">
-      <div style="font-size: 54px; color: #dc3545; margin-bottom: 12px;">
-        <i class="fa-solid fa-circle-xmark"></i>
-      </div>
+    <!-- Sidebar is injected here by navbar.js -->
+    <div id="sidebar-container"></div>
 
-      <h1>Top-Up Cancelled</h1>
-      <p>No charges were made to your payment method and no funds were added to your wallet.</p>
+    <main class="main-content">
+      <!-- HERO BANNER -->
+      <div class="profile-hero">
+        <div class="hero-top-bar">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <h2>Top-Up Cancelled</h2>
+          </div>
 
-      <div style="margin-top: 24px;">
-        <a href="/topup.html" class="submit-btn" style="text-decoration: none; display: inline-flex; width: auto; padding: 10px 24px; background: #6c757d;">
-          <i class="fa-solid fa-arrow-left"></i> Try Again
-        </a>
-        <div style="margin-top: 12px;">
-          <a href="/" class="nav-link">Back to Home Table</a>
+          <div class="hero-icons">
+            <a href="/budget.html" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 8px;">
+              <i class="fa-solid fa-arrow-left"></i> Back to Wallet
+            </a>
+          </div>
+        </div>
+
+        <div style="text-align: center; padding: 10px 0 20px;">
+          <div style="font-size: 54px; color: #fca5a5; margin-bottom: 8px;">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </div>
+          <h1 style="color: white; font-size: 28px;">Checkout Cancelled</h1>
+          <p style="color: #dbeafe; font-size: 15px; margin-top: 6px;">
+            No charges were made to your payment method and your wallet balance remains unchanged.
+          </p>
         </div>
       </div>
-    </div>
+
+      <div class="page-content-wrap">
+        <section class="card" style="max-width: 600px; margin: -20px auto 0; width: 100%; text-align: center;">
+          <div style="padding: 16px 0 24px;">
+            <p style="color: var(--dark-grey); font-size: 15px; line-height: 1.6;">
+              You can return to the top-up page anytime to add funds using your card, or return to your budget dashboard.
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="/topup.html" class="btn-submit-pay" style="text-decoration: none; width: auto; padding: 12px 24px;">
+              <i class="fa-solid fa-arrow-rotate-left"></i> Try Top-Up Again
+            </a>
+            <a href="/budget.html" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 12px 20px; border-radius: 10px; text-decoration: none; background: #f1f5f9; color: var(--deep-navy); border: 1px solid var(--light-blue);">
+              Return to Wallet
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="./js/components/navbar.js"></script>
   </body>
 </html>
