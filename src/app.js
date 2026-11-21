@@ -11,6 +11,7 @@ const walletRouter = require('./routers/Wallet.router');
 const profileRouter = require('./routers/profile.router');
 const settingsRouter = require('./routers/Settings.router');
 const authRouter = require('./routers/Auth.router');
+const securityCodeRouter = require('./routers/securityCode.router');
 const expenseRouter = require('./routers/Expense.router');
 
 const app = express();
@@ -38,7 +39,7 @@ app.use('/api/profile', profileRouter);
 app.use('/api/expenses', expenseRouter);
 
 app.use(
-	'/auth',
+	['/auth', '/api/budget'],
 	session({
 		name: 'campus.sid',
 		secret: process.env.SESSION_SECRET,
@@ -51,9 +52,11 @@ app.use(
 			maxAge: 8 * 60 * 60 * 1000,
 		},
 	}),
-	authRouter,
 );
 
+app.use('/auth', authRouter);
+app.use('/auth/settings', settingsRouter);
+app.use('/api/budget', securityCodeRouter);
 // Settings uses the session loaded by the /auth middleware above.
 app.use('/auth/settings', settingsRouter);
 

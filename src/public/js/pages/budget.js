@@ -9,14 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let balance = 0;
     let hidden = localStorage.getItem("wallet_hidden") === "1";
 
-    // Same member lookup as topup.html, so it picks up the login branch automatically
-    function getMemberId() {
-        return window.loggedInMemberId
-            || localStorage.getItem("member_id")
-            || sessionStorage.getItem("member_id")
-            || 1;
-    }
-
     const money = n => `$${Number(n || 0).toFixed(2)}`;
 
     // =========================
@@ -35,24 +27,14 @@ document.addEventListener("DOMContentLoaded", () => {
         renderBalance();
     });
 
-    async function loadBalance() {
-        try {
-            const res = await fetch(`/wallet/${getMemberId()}`);
-            if (!res.ok) throw new Error("wallet request failed");
-            const wallet = await res.json();
-            balance = parseFloat(wallet.wallet_balance) || 0;
-            balanceSub.textContent = balance === 0
-                ? "Your wallet is empty. Top up to start ordering."
-                : "Ready to spend at campus stalls.";
-        } catch (err) {
-            console.error(err);
-            balanceSub.textContent = "Couldn't load your balance. Please refresh.";
-        }
-        renderBalance();
-    }
-
     // =========================
     // TRANSACTIONS
+    // =========================
+    const TYPES = {
+        topup:      { icon: "fa-plus",                    label: "Top up",     sign: "+", cls: "in" },
+        withdrawal: { icon: "fa-arrow-up-from-bracket",   label: "Withdrawal", sign: "-", cls: "" },
+        refund:     { icon: "fa-arrow-rotate-left",       label: "Refund",     sign: "+", cls: "in" },
+        expense:    { icon: "fa-utensils",                label: "Expense",    sign: "-", cls: "" }
     // GET /wallet/:memberId/transactions ->
     // [{ type: 'topup'|'withdrawal'|'expense'|'refund', amount, description, created_at }]
     // Returns null if the request fails (so we can show an error, not "no activity").
@@ -152,6 +134,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    window.protectBudget(data => {
+        balance = Number(data.balance);
+        balanceSub.textContent = balance === 0
+            ? "Your wallet is empty. Top up to start ordering."
+            : "Ready to spend at campus stalls.";
+        renderBalance();
+        renderRecent(data.transactions);
+        renderWeek(data.transactions);
     // =========================
     // INIT
     // =========================
