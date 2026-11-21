@@ -12,19 +12,16 @@ document.addEventListener("DOMContentLoaded", () => {
     // WALLET BALANCE
     // =========================
 
-    // Same member lookup as budget.js, so it picks up the login branch automatically
-    function getMemberId() {
-        return window.loggedInMemberId
-            || localStorage.getItem("member_id")
-            || sessionStorage.getItem("member_id")
-            || 1;
-    }
-
     async function loadWalletBalance() {
 
         try {
 
-            const response = await fetch(`/wallet/${getMemberId()}`);
+            const response = await fetch("/wallet/me");
+
+            if (response.status === 401) {
+                window.location.href = "/login.html";
+                return;
+            }
 
             if (!response.ok) {
                 throw new Error("wallet request failed");
@@ -49,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // =========================
     // SPENDING THIS WEEK
-    // Uses GET /wallet/:memberId/transactions (same as budget.js)
+    // Uses GET /wallet/me/transactions (same as budget.js)
     // =========================
 
     const spentAmount = document.getElementById("spentAmount");
@@ -69,7 +66,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
-            const response = await fetch(`/wallet/${getMemberId()}/transactions`);
+            const response = await fetch("/wallet/me/transactions");
+
+            if (response.status === 401) {
+                window.location.href = "/login.html";
+                return null;
+            }
 
             if (!response.ok) {
                 throw new Error("transactions request failed");

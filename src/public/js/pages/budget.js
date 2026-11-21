@@ -9,14 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let balance = 0;
     let hidden = localStorage.getItem("wallet_hidden") === "1";
 
-    // Same member lookup as topup.html, so it picks up the login branch automatically
-    function getMemberId() {
-        return window.loggedInMemberId
-            || localStorage.getItem("member_id")
-            || sessionStorage.getItem("member_id")
-            || 1;
-    }
-
     const money = n => `$${Number(n || 0).toFixed(2)}`;
 
     // =========================
@@ -37,7 +29,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadBalance() {
         try {
-            const res = await fetch(`/wallet/${getMemberId()}`);
+            const res = await fetch("/wallet/me");
+            if (res.status === 401) { window.location.href = "/login.html"; return; }
             if (!res.ok) throw new Error("wallet request failed");
             const wallet = await res.json();
             balance = parseFloat(wallet.wallet_balance) || 0;
@@ -53,13 +46,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // =========================
     // TRANSACTIONS
-    // GET /wallet/:memberId/transactions ->
+    // GET /wallet/me/transactions ->
     // [{ type: 'topup'|'withdrawal'|'expense'|'refund', amount, description, created_at }]
     // Returns null if the request fails (so we can show an error, not "no activity").
     // =========================
     async function loadTransactions() {
         try {
-            const res = await fetch(`/wallet/${getMemberId()}/transactions`);
+            const res = await fetch("/wallet/me/transactions");
+            if (res.status === 401) { window.location.href = "/login.html"; return null; }
             if (!res.ok) throw new Error("transactions request failed");
             const data = await res.json();
             return Array.isArray(data) ? data : [];

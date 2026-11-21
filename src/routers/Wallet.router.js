@@ -18,10 +18,7 @@ const CURRENCY = (process.env.CURRENCY || 'sgd').toLowerCase();
  * Helper to resolve the authenticated member ID.
  */
 function resolveMemberId(req) {
-  if (req.user && req.user.member_id) return Number(req.user.member_id);
-  if (req.session && req.session.member_id) return Number(req.session.member_id);
-  if (req.body && req.body.memberId) return Number(req.body.memberId);
-  return 1;
+  return Number(req.session.memberId);
 }
 
 /**
