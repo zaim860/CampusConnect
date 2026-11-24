@@ -1,4 +1,5 @@
 -- 1. Safely drop existing tables using CASCADE
+DROP TABLE IF EXISTS favourite_food CASCADE;
 DROP TABLE IF EXISTS transaction CASCADE;
 DROP TABLE IF EXISTS sale_order_item CASCADE;
 DROP TABLE IF EXISTS sale_order CASCADE;
@@ -93,6 +94,14 @@ CREATE TABLE cart_item (
     food_id INT NOT NULL REFERENCES food_item(food_id),
     quantity INT NOT NULL DEFAULT 1,
     remarks VARCHAR(255)
+);
+
+CREATE TABLE favourite_food (
+    favourite_id SERIAL PRIMARY KEY,
+    member_id INT NOT NULL REFERENCES member(member_id) ON DELETE CASCADE,
+    food_id INT NOT NULL REFERENCES food_item(food_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (member_id, food_id)
 );
 
 CREATE TABLE sale_order (
