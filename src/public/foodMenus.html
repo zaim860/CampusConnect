@@ -93,7 +93,65 @@
             </div>
         </div>
 
-    </div> <!-- end .container -->
+        <!-- Stall Feedback Section -->
+        <hr class="filter-divider">
+
+        <section class="feedback-section" id="feedbackSection">
+            <div class="feedback-header">
+                <div>
+                    <h2>Customer Reviews</h2>
+                    <div class="rating-summary">
+                        <span class="rating-score" id="avgRating">0.0</span>
+                        <span class="rating-stars" id="avgRatingStars"></span>
+                        <span class="rating-count" id="totalReviews">(0 reviews)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feedback-form" id="feedbackOrderNotice" style="display: none; color: #64748B;">
+                <i class="fa-solid fa-lock"></i> You can only leave a review after ordering from this stall.
+            </div>
+
+            <!-- Submit / Edit Review Form -->
+            <form class="feedback-form" id="feedbackForm">
+                <h3 id="feedbackFormTitle">Leave a Review</h3>
+
+                <div class="star-picker" id="starPicker" aria-label="Select rating">
+                    <button type="button" class="star-btn" data-value="1"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" class="star-btn" data-value="2"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" class="star-btn" data-value="3"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" class="star-btn" data-value="4"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" class="star-btn" data-value="5"><i class="fa-regular fa-star"></i></button>
+                    <span class="star-picker-label" id="starPickerLabel">Select a rating</span>
+                </div>
+
+                <textarea
+                    id="feedbackComment"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Share your experience with this stall..."
+                    required
+                ></textarea>
+
+                <p class="feedback-status" id="feedbackStatus"></p>
+
+                <div class="feedback-form-actions">
+                    <button type="submit" class="feedback-submit-btn" id="feedbackSubmitBtn">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Review
+                    </button>
+                    <button type="button" class="feedback-cancel-btn" id="feedbackCancelBtn" style="display: none;">
+                        Cancel Edit
+                    </button>
+                </div>
+            </form>
+
+            <!-- Reviews List -->
+            <div class="feedback-list" id="feedbackList">
+                <p class="loading-text">Loading reviews...</p>
+            </div>
+        </section>
+
+    </div>
 
 </main>
 

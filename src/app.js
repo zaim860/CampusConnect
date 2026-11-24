@@ -14,6 +14,7 @@ const settingsRouter = require('./routers/Settings.router');
 const authRouter = require('./routers/Auth.router');
 const securityCodeRouter = require('./routers/securityCode.router');
 const expenseRouter = require('./routers/Expense.router');
+const feedbackRouter = require('./routers/feedback.router');
 
 const app = express();
 
@@ -94,6 +95,7 @@ app.use('/api/orderSummary', requireAuth, orderSummaryRouter);
 app.use('/api/profile', requireAuth, profileRouter);
 app.use('/api/expenses', requireAuth, expenseRouter);
 app.use('/api/budget', requireAuth, securityCodeRouter);
+app.use('/api/feedback', requireAuth, feedbackRouter);
 
 app.use('/auth/settings', requireAuth, settingsRouter);
 app.use('/auth', authRouter);

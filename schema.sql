@@ -1,4 +1,5 @@
 -- 1. Safely drop existing tables using CASCADE
+DROP TABLE IF EXISTS stall_feedback CASCADE;
 DROP TABLE IF EXISTS transaction CASCADE;
 DROP TABLE IF EXISTS sale_order_item CASCADE;
 DROP TABLE IF EXISTS sale_order CASCADE;
@@ -34,7 +35,7 @@ CREATE TABLE member (
     member_id SERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,
-    stripe_customer_id VARCHAR(255) UNIQUE, 
+    stripe_customer_id VARCHAR(255) UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     phone_number VARCHAR(16),
     payment_passcode_hash VARCHAR(255),
@@ -50,7 +51,7 @@ CREATE TABLE wallet (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE food_court(
+CREATE TABLE food_court (
     food_court_id SERIAL PRIMARY KEY,
     food_court_name VARCHAR(3) NOT NULL
 );
@@ -79,6 +80,16 @@ CREATE TABLE food_item (
     food_image VARCHAR(255),
     price DECIMAL(10, 2) NOT NULL,
     is_available BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE stall_feedback (
+    feedback_id SERIAL PRIMARY KEY,
+    stall_id INT NOT NULL REFERENCES stall(stall_id) ON DELETE CASCADE,
+    member_id INT NOT NULL REFERENCES member(member_id) ON DELETE CASCADE,
+    rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE cart (
@@ -117,9 +128,9 @@ CREATE TABLE sale_order_item (
 CREATE TABLE transaction (
     trsc_id SERIAL PRIMARY KEY,
     wallet_id INT NOT NULL REFERENCES wallet(wallet_id),
-    order_id INT NULL REFERENCES sale_order(order_id), 
+    order_id INT NULL REFERENCES sale_order(order_id),
     expense_category_id INT NULL REFERENCES expense_category(expense_category_id),
-    stripe_reference_id VARCHAR(255) NULL UNIQUE, 
+    stripe_reference_id VARCHAR(255) NULL UNIQUE,
     trsc_type VARCHAR(20) NOT NULL CHECK (trsc_type IN ('TOP_UP', 'WITHDRAWAL', 'PURCHASE', 'REFUND', 'EXPENSE')),
     trsc_amt DECIMAL(10, 2) NOT NULL,
     description TEXT,
