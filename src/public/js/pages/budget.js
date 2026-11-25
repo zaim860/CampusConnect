@@ -9,14 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let balance = 0;
     let hidden = localStorage.getItem("wallet_hidden") === "1";
 
-    // Same member lookup as topup.html, so it picks up the login branch automatically
-    function getMemberId() {
-        return window.loggedInMemberId
-            || localStorage.getItem("member_id")
-            || sessionStorage.getItem("member_id")
-            || 1;
-    }
-
     const money = n => `$${Number(n || 0).toFixed(2)}`;
 
     // =========================
@@ -35,51 +27,29 @@ document.addEventListener("DOMContentLoaded", () => {
         renderBalance();
     });
 
-    async function loadBalance() {
-        try {
-            const res = await fetch(`/wallet/${getMemberId()}`);
-            if (!res.ok) throw new Error("wallet request failed");
-            const wallet = await res.json();
-            balance = parseFloat(wallet.wallet_balance) || 0;
-            balanceSub.textContent = balance === 0
-                ? "Your wallet is empty. Top up to start ordering."
-                : "Ready to spend at campus stalls.";
-        } catch (err) {
-            console.error(err);
-            balanceSub.textContent = "Couldn't load your balance. Please refresh.";
-        }
-        renderBalance();
-    }
-
     // =========================
     // TRANSACTIONS
-    // Expects GET /wallet/:memberId/transactions ->
-    // [{ type: 'topup'|'withdrawal'|'expense', amount, description, created_at }]
-    // (Kaiyu's Sprint 2-3 work). Shows empty states until it exists.
     // =========================
-    async function loadTransactions() {
-        try {
-            const res = await fetch(`/wallet/${getMemberId()}/transactions`);
-            if (!res.ok) throw new Error("transactions not available");
-            const data = await res.json();
-            return Array.isArray(data) ? data : [];
-        } catch (err) {
-            return [];
-        }
-    }
-
     const TYPES = {
-        topup:      { icon: "fa-plus",                    label: "Top up",     sign: "+", cls: "in" },
-        withdrawal: { icon: "fa-arrow-up-from-bracket",   label: "Withdrawal", sign: "-", cls: "" },
-        expense:    { icon: "fa-utensils",                label: "Expense",    sign: "-", cls: "" }
+        topup:      { icon: "fa-plus",                  label: "Top up",     sign: "+", cls: "in" },
+        refund:     { icon: "fa-rotate-left",           label: "Refund",     sign: "+", cls: "in" },
+        withdrawal: { icon: "fa-arrow-up-from-bracket", label: "Withdrawal", sign: "-", cls: "" },
+        expense:    { icon: "fa-utensils",              label: "Expense",    sign: "-", cls: "" }
     };
 
     function renderRecent(list) {
         txList.innerHTML = "";
+
+        if (list === null) {
+            txList.innerHTML = `<li class="empty">Couldn't load your activity.<br>Please refresh the page.</li>`;
+            return;
+        }
+
         if (list.length === 0) {
             txList.innerHTML = `<li class="empty">No activity yet.<br><a href="/topup.html">Top up your wallet</a> to get started.</li>`;
             return;
         }
+
         list.slice(0, 5).forEach(tx => {
             const t = TYPES[tx.type] || TYPES.expense;
             const li = document.createElement("li");
@@ -144,15 +114,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================
-    // INIT
+    // INIT (via security code gate)
     // =========================
-    renderBalance();
-    renderWeek([]);
-    renderRecent([]);
-    loadBalance();
-    loadTransactions().then(list => {
-        list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        renderRecent(list);
-        renderWeek(list);
+    window.protectBudget(data => {
+        balance = Number(data.balance) || 0;
+        balanceSub.textContent = balance === 0
+            ? "Your wallet is empty. Top up to start ordering."
+            : "Ready to spend at campus stalls.";
+        const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
+        transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        renderBalance();
+        renderRecent(transactions);
+        renderWeek(transactions);
     });
 });

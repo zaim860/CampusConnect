@@ -19,7 +19,9 @@ module.exports.getStallsByFoodCourt = async function (foodCourtId) {
             s.closing_time,
             s.is_active,
             sc.stall_category_name,
-            fc.food_court_name
+            fc.food_court_name,
+            COALESCE(ROUND(AVG(sf.rating)::NUMERIC, 1), 0) AS average_rating,
+            COUNT(sf.feedback_id)::INT AS total_reviews
 
         FROM stall s
 
@@ -29,8 +31,16 @@ module.exports.getStallsByFoodCourt = async function (foodCourtId) {
         JOIN food_court fc
             ON s.food_court_id = fc.food_court_id
 
+        LEFT JOIN stall_feedback sf
+            ON s.stall_id = sf.stall_id
+
         WHERE s.food_court_id = $1
         AND s.is_active = TRUE
+
+        GROUP BY
+            s.stall_id,
+            sc.stall_category_name,
+            fc.food_court_name
 
         ORDER BY s.stall_id;
     `;

@@ -48,13 +48,19 @@
                 <h3 style="border-bottom: 1px solid #eee; padding-bottom: 15px;">Order Summary</h3>
                 
                 <div class="promo-box">
-                    <input type="text" placeholder="Enter promo code">
-                    <button>Apply</button>
+                    <input type="text" id="promo-input" placeholder="Enter promo code">
+                    <button type="button" id="apply-promo-btn" onclick="applyPromoCode()">Apply</button>
                 </div>
+                <div id="promo-message" style="font-size: 13px; margin-top: 8px; min-height: 18px;"></div>
 
-                <div style="display: flex; justify-content: space-between; margin-top: 20px; font-size: 14px; color: #666;">
+                <div style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 14px; color: #666;">
                     <span>Selected Items</span>
                     <span id="total-quantity">0</span>
+                </div>
+
+                <div id="discount-row" style="display: none; justify-content: space-between; margin-top: 10px; font-size: 14px; color: #15803D; font-weight: 600;">
+                    <span>FAS Voucher (20% Off)</span>
+                    <span>-$<span id="discount-amount">0.00</span></span>
                 </div>
                 
                 <div style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 20px; font-weight: bold; color: var(--deep-navy);">

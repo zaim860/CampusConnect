@@ -22,6 +22,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalTotal = document.getElementById("modalTotal");
     const modalAddCartBtn = document.getElementById("modalAddCartBtn");
 
+    // Feedback elements
+    const avgRatingEl = document.getElementById("avgRating");
+    const avgRatingStarsEl = document.getElementById("avgRatingStars");
+    const totalReviewsEl = document.getElementById("totalReviews");
+    const feedbackOrderNotice = document.getElementById("feedbackOrderNotice");
+    const feedbackForm = document.getElementById("feedbackForm");
+    const feedbackFormTitle = document.getElementById("feedbackFormTitle");
+    const starPicker = document.getElementById("starPicker");
+    const starPickerLabel = document.getElementById("starPickerLabel");
+    const feedbackComment = document.getElementById("feedbackComment");
+    const feedbackStatus = document.getElementById("feedbackStatus");
+    const feedbackSubmitBtn = document.getElementById("feedbackSubmitBtn");
+    const feedbackCancelBtn = document.getElementById("feedbackCancelBtn");
+    const feedbackList = document.getElementById("feedbackList");
+
     // Cart API route
     const CART_API_URL = '/api/cart/add';
 
@@ -45,6 +60,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Stops the user clicking Add to Cart twice while it is still saving
     let isAddingToCart = false;
+
+    // Feedback state
+    let selectedRating = 0;
+    let editingFeedbackId = null;
 
 
     function showMessage(title, text) {
@@ -446,6 +465,196 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
+    // =====================================
+    // Stall Feedback & Reviews
+    // =====================================
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function renderStarsHtml(rating) {
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+            html += i <= Math.round(rating)
+                ? '<i class="fa-solid fa-star"></i>'
+                : '<i class="fa-regular fa-star"></i>';
+        }
+        return html;
+    }
+
+    function updateStarPicker(value) {
+        selectedRating = value;
+        starPicker.querySelectorAll('.star-btn').forEach(btn => {
+            const starVal = Number(btn.dataset.value);
+            const active = starVal <= value;
+            btn.classList.toggle('active', active);
+            btn.innerHTML = active
+                ? '<i class="fa-solid fa-star"></i>'
+                : '<i class="fa-regular fa-star"></i>';
+        });
+        starPickerLabel.textContent = value ? `${value} / 5 stars` : 'Select a rating';
+    }
+
+    function resetFeedbackForm() {
+        editingFeedbackId = null;
+        feedbackFormTitle.textContent = 'Leave a Review';
+        feedbackSubmitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Review';
+        feedbackCancelBtn.style.display = 'none';
+        feedbackComment.value = '';
+        updateStarPicker(0);
+    }
+
+    function setFeedbackStatus(message, type = '') {
+        feedbackStatus.textContent = message;
+        feedbackStatus.className = `feedback-status ${type}`;
+    }
+
+    starPicker.addEventListener('click', event => {
+        const btn = event.target.closest('.star-btn');
+        if (!btn) return;
+        updateStarPicker(Number(btn.dataset.value));
+    });
+
+    feedbackCancelBtn.addEventListener('click', () => {
+        resetFeedbackForm();
+        setFeedbackStatus('');
+    });
+
+    async function loadFeedback() {
+        try {
+            const res = await fetch(`/api/feedback/stall/${encodeURIComponent(stallId)}`);
+            if (!res.ok) throw new Error('Failed to load reviews');
+            const data = await res.json();
+
+            avgRatingEl.textContent = Number(data.averageRating).toFixed(1);
+            avgRatingStarsEl.innerHTML = renderStarsHtml(data.averageRating);
+            totalReviewsEl.textContent = `(${data.totalReviews} ${data.totalReviews === 1 ? 'review' : 'reviews'})`;
+
+            if (data.canReview) {
+                feedbackForm.style.display = 'block';
+                feedbackOrderNotice.style.display = 'none';
+            } else {
+                feedbackForm.style.display = 'none';
+                feedbackOrderNotice.style.display = 'block';
+            }
+
+            if (data.reviews.length === 0) {
+                feedbackList.innerHTML = '<p class="loading-text">No reviews yet. Be the first to review this stall!</p>';
+                return;
+            }
+
+            feedbackList.innerHTML = data.reviews.map(review => {
+                const dateStr = new Date(review.created_at).toLocaleDateString('en-SG', {
+                    day: 'numeric', month: 'short', year: 'numeric'
+                });
+                const ownerButtons = review.is_owner ? `
+                    <div class="feedback-card-actions">
+                        <button type="button" class="feedback-action-btn edit" data-id="${review.feedback_id}" data-rating="${review.rating}" data-comment="${escapeHtml(review.comment)}">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </button>
+                        <button type="button" class="feedback-action-btn delete" data-id="${review.feedback_id}">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="feedback-card">
+                        <div class="feedback-card-top">
+                            <div>
+                                <span class="feedback-author">${escapeHtml(review.username)}</span>
+                                <span class="feedback-date">${dateStr}</span>
+                            </div>
+                            ${ownerButtons}
+                        </div>
+                        <div class="feedback-card-stars">${renderStarsHtml(review.rating)}</div>
+                        <p class="feedback-comment">${escapeHtml(review.comment)}</p>
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error('Error loading feedback:', error);
+            feedbackList.innerHTML = '<p class="loading-text">Unable to load reviews right now.</p>';
+        }
+    }
+
+    feedbackForm.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const comment = feedbackComment.value.trim();
+        if (selectedRating < 1 || selectedRating > 5) {
+            setFeedbackStatus('Please select a star rating (1–5).', 'error');
+            return;
+        }
+        if (!comment) {
+            setFeedbackStatus('Please enter a comment.', 'error');
+            return;
+        }
+
+        feedbackSubmitBtn.disabled = true;
+        setFeedbackStatus('');
+
+        try {
+            const url = editingFeedbackId
+                ? `/api/feedback/${editingFeedbackId}`
+                : `/api/feedback/stall/${encodeURIComponent(stallId)}`;
+            const method = editingFeedbackId ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rating: selectedRating, comment }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Failed to save review');
+
+            const wasEditing = Boolean(editingFeedbackId);
+            resetFeedbackForm();
+            setFeedbackStatus(wasEditing ? 'Review updated!' : 'Review submitted!', 'success');
+            await loadFeedback();
+        } catch (error) {
+            setFeedbackStatus(error.message, 'error');
+        } finally {
+            feedbackSubmitBtn.disabled = false;
+        }
+    });
+
+    feedbackList.addEventListener('click', async event => {
+        const editBtn = event.target.closest('.feedback-action-btn.edit');
+        if (editBtn) {
+            editingFeedbackId = Number(editBtn.dataset.id);
+            updateStarPicker(Number(editBtn.dataset.rating));
+            feedbackComment.value = editBtn.dataset.comment;
+            feedbackFormTitle.textContent = 'Edit Your Review';
+            feedbackSubmitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Save Changes';
+            feedbackCancelBtn.style.display = 'inline-block';
+            setFeedbackStatus('');
+            feedbackForm.style.display = 'block';
+            feedbackForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        const deleteBtn = event.target.closest('.feedback-action-btn.delete');
+        if (deleteBtn) {
+            if (!confirm('Delete this review?')) return;
+            try {
+                const res = await fetch(`/api/feedback/${deleteBtn.dataset.id}`, { method: 'DELETE' });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Failed to delete review');
+                if (editingFeedbackId === Number(deleteBtn.dataset.id)) resetFeedbackForm();
+                setFeedbackStatus('Review deleted.', 'success');
+                await loadFeedback();
+            } catch (error) {
+                setFeedbackStatus(error.message, 'error');
+            }
+        }
+    });
+
+
     // Search bar
 
     searchInput.addEventListener('input', displayFoodItems);
@@ -500,6 +709,7 @@ document.addEventListener("DOMContentLoaded", () => {
             renderStall(menuData.stall);
             renderCategories(foodCategories);
             displayFoodItems();
+            loadFeedback();
 
         } catch (error) {
 
