@@ -47,7 +47,8 @@ module.exports.getOrderSummary = async function (req, res, next) {
                 foodCourtName: item.food_court_name,
                 quantity: item.quantity,
                 unitPrice: unitPrice,
-                subTotal: subTotal
+                subTotal: subTotal,
+                remarks: item.remarks || ''
             };
 
         });
@@ -89,7 +90,7 @@ module.exports.getOrderSummary = async function (req, res, next) {
 
 };
 
-// Cancel order by order ID (only if it is still preparing)
+// Cancel order by order ID and refund the wallet (only if it is still preparing)
 module.exports.cancelOrder = async function (req, res, next) {
 
     try {
@@ -106,24 +107,20 @@ module.exports.cancelOrder = async function (req, res, next) {
             return res.status(400).json({ error: "A valid order ID is required." });
         }
 
-        const cancelled = await cancelOrder(orderId, memberId);
+        const result = await cancelOrder(orderId, memberId);
 
-        if (!cancelled) {
+        const message = result.refundAmount > 0
+            ? `Order cancelled. $${result.refundAmount.toFixed(2)} has been refunded to your wallet.`
+            : "Order cancelled.";
 
-            // Work out why it could not be cancelled
-            const order = await getOrderById(orderId, memberId);
-
-            if (!order) {
-                return res.status(404).json({ error: "Order not found." });
-            }
-
-            return res.status(400).json({ error: "Only orders that are being prepared can be cancelled." });
-
-        }
-
-        res.status(200).json({ message: "Order cancelled.", order: cancelled });
+        res.status(200).json({ message: message, ...result });
 
     } catch (error) {
+
+        // "Order not found" (404) or "can't be cancelled" (400) from the model
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
 
         next(error);
 
