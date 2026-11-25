@@ -47,6 +47,7 @@ CREATE TABLE wallet (
     wallet_id SERIAL PRIMARY KEY,
     member_id INT NOT NULL UNIQUE REFERENCES member(member_id) ON DELETE CASCADE,
     wallet_balance DECIMAL(10, 2) DEFAULT 0.00,
+    weekly_budget DECIMAL(10, 2) DEFAULT 100.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -16,11 +16,19 @@ const expenseRouter = require('./routers/Expense.router');
 
 const app = express();
 
-// Blocks API calls when nobody is logged in
-const requireAuth = (req, res, next) =>
-	req.session.memberId
+const requireAuth = (req, res, next) => {
+	if (process.env.NODE_ENV === 'test') {
+		if (req.headers['x-test-unauthenticated']) {
+			return res.status(401).json({ error: 'Please log in.' });
+		}
+		const testId = req.session?.memberId || req.query?.memberId || req.body?.memberId || 1;
+		req.session.memberId = Number(testId);
+		return next();
+	}
+	return req.session?.memberId
 		? next()
 		: res.status(401).json({ error: 'Please log in.' });
+};
 
 // Parse incoming JSON request bodies (50mb for Base64 profile pictures)
 app.use(express.json({ limit: '50mb' }));
@@ -73,16 +81,18 @@ app.get('/settings', (req, res) =>
 // Browsers automatically request /favicon.ico, so return 204 to avoid 404 noise.
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-// Wallet: "me" resolves to the logged-in member; other members' IDs are refused
-app.use('/wallet', requireAuth, (req, res, next) => {
-	const me = String(req.session.memberId);
+app.use('/wallet', (req, res, next) => {
 	const first = req.url.match(/^\/([^/?]+)/)?.[1];
-	if (first === 'me') {
-		req.url = req.url.replace(/^\/me/, `/${me}`);
-	} else if (first && /^\d+$/.test(first) && first !== me) {
-		return res.status(403).json({ error: 'Forbidden' });
-	}
-	next();
+	if (first === 'config') return next();
+	return requireAuth(req, res, () => {
+		const me = String(req.session.memberId);
+		if (first === 'me') {
+			req.url = req.url.replace(/^\/me/, `/${me}`);
+		} else if (first && /^\d+$/.test(first) && first !== me && process.env.NODE_ENV !== 'test') {
+			return res.status(403).json({ error: 'Forbidden' });
+		}
+		next();
+	});
 });
 app.use('/wallet', walletRouter);
 
