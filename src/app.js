@@ -90,6 +90,7 @@ app.use('/wallet', walletRouter);
 app.use('/api/foodStalls', foodStallsRouter);
 app.use('/api/foodMenus', foodMenusRouter);
 app.use('/api/cart', requireAuth, cartRouter);
+app.use('/api/orderSummary', requireAuth, orderSummaryRouter);
 app.use('/api/profile', requireAuth, profileRouter);
 app.use('/api/expenses', requireAuth, expenseRouter);
 app.use('/api/budget', requireAuth, securityCodeRouter);
