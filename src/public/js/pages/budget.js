@@ -114,6 +114,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================
+    // EXPORT STATEMENT (shared popup: js/components/exportStatement.js)
+    // =========================
+    let allTransactions = [];
+    document.getElementById("exportBtn").addEventListener("click", e => {
+        e.preventDefault();
+        ExportStatement.open({ transactions: allTransactions, showPeriod: true, opener: e.currentTarget });
+    });
+
+    // =========================
     // INIT (via security code gate)
     // =========================
     window.protectBudget(data => {
@@ -123,6 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
             : "Ready to spend at campus stalls.";
         const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
         transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        allTransactions = transactions;
         renderBalance();
         renderRecent(transactions);
         renderWeek(transactions);
