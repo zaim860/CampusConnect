@@ -2,23 +2,21 @@ const pool = require('./db');
 
 // Get order by order ID (only if it belongs to this member)
 module.exports.getOrderById = async function (orderId, memberId) {
-
     const sql = `
         SELECT
             order_id,
             member_id,
             order_date,
             total_amount,
-            status
+            status,
+            refund_remark,
+            refund_photo
         FROM sale_order
         WHERE order_id = $1
           AND member_id = $2
     `;
-
     const result = await pool.query(sql, [orderId, memberId]);
-
     return result.rows[0] || null;
-
 };
 
 // Get all items in an order, with food, stall and food court details
@@ -90,4 +88,34 @@ module.exports.cancelOrder = async function (orderId, memberId) {
 
     return result.rows[0] || null;
 
+};
+
+// Confirm collection (PREPARING -> COMPLETED)
+module.exports.completeOrder = async function (orderId, memberId) {
+    const sql = `
+        UPDATE sale_order
+        SET status = 'COMPLETED'
+        WHERE order_id = $1
+          AND member_id = $2
+          AND status = 'PREPARING'
+        RETURNING order_id, status
+    `;
+    const result = await pool.query(sql, [orderId, memberId]);
+    return result.rows[0] || null;
+};
+
+// Request refund (COMPLETED -> REFUND)
+module.exports.requestRefund = async function (orderId, memberId, remark, photoBase64) {
+    const sql = `
+        UPDATE sale_order
+        SET status = 'REFUND',
+            refund_remark = $3,
+            refund_photo = $4
+        WHERE order_id = $1
+          AND member_id = $2
+          AND status = 'COMPLETED'
+        RETURNING order_id, status, refund_remark, refund_photo
+    `;
+    const result = await pool.query(sql, [orderId, memberId, remark, photoBase64]);
+    return result.rows[0] || null;
 };

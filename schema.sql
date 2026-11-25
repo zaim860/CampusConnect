@@ -111,7 +111,9 @@ CREATE TABLE sale_order (
     member_id INT NOT NULL REFERENCES member(member_id),
     order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     total_amount DECIMAL(10, 2) NOT NULL,
-    status VARCHAR(20) DEFAULT 'PREPARING' CHECK (status IN ('PREPARING', 'COMPLETED', 'CANCELLED', 'REFUND'))
+    status VARCHAR(20) DEFAULT 'PREPARING' CHECK (status IN ('PREPARING', 'COMPLETED', 'CANCELLED', 'REFUND')),
+    refund_remark TEXT,
+    refund_photo TEXT
 );
 
 CREATE TABLE sale_order_item (

@@ -1,4 +1,4 @@
-const { getOrderById, getOrderItems, getOrderTransactions, cancelOrder } = require('../models/orderSummary.model');
+const { getOrderById, getOrderItems, getOrderTransactions, cancelOrder, completeOrder, requestRefund } = require('../models/orderSummary.model');
 
 // Get order summary by order ID
 module.exports.getOrderSummary = async function (req, res, next) {
@@ -64,7 +64,9 @@ module.exports.getOrderSummary = async function (req, res, next) {
                 orderId: order.order_id,
                 orderDate: order.order_date,
                 status: order.status,
-                totalAmount: parseFloat(order.total_amount)
+                totalAmount: parseFloat(order.total_amount),
+                refundRemark: order.refund_remark || null,
+                refundPhoto: order.refund_photo || null
             },
             items: formattedItems,
             summary: {
@@ -129,4 +131,48 @@ module.exports.cancelOrder = async function (req, res, next) {
 
     }
 
+};
+
+// Confirm collection (PREPARING -> COMPLETED)
+module.exports.completeOrder = async function (req, res, next) {
+    try {
+        const memberId = req.session?.memberId;
+        if (!memberId) return res.status(401).json({ error: "Please log in first." });
+
+        const orderId = parseInt(req.params.orderId);
+        if (!orderId) return res.status(400).json({ error: "A valid order ID is required." });
+
+        const updated = await completeOrder(orderId, memberId);
+        if (!updated) {
+            return res.status(400).json({ error: "Only preparing orders can be marked as collected." });
+        }
+
+        res.status(200).json({ message: "Order marked as collected.", order: updated });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Request refund (COMPLETED -> REFUND)
+module.exports.requestRefund = async function (req, res, next) {
+    try {
+        const memberId = req.session?.memberId;
+        if (!memberId) return res.status(401).json({ error: "Please log in first." });
+
+        const orderId = parseInt(req.params.orderId);
+        const remark = (req.body.remark || '').trim();
+        const photoBase64 = req.body.photoBase64 || null;
+
+        if (!orderId) return res.status(400).json({ error: "A valid order ID is required." });
+        if (!remark) return res.status(400).json({ error: "Please provide a reason for the refund." });
+
+        const updated = await requestRefund(orderId, memberId, remark, photoBase64);
+        if (!updated) {
+            return res.status(400).json({ error: "Only completed orders can be refunded." });
+        }
+
+        res.status(200).json({ message: "Refund requested.", order: updated });
+    } catch (error) {
+        next(error);
+    }
 };
