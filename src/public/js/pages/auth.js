@@ -36,13 +36,19 @@ form.addEventListener('submit', async (event) => {
 			body: JSON.stringify(fields),
 		});
 
+		const result = await response.json().catch(() => ({}));
+
 		if (!response.ok) {
-			const result = await response.json().catch(() => ({}));
 			errorMessage.textContent =
 				response.status < 500 && result.error
 					? result.error
 					: 'Something went wrong. Please try again.';
 			return;
+		}
+
+		if (result && result.member && result.member.member_id) {
+			sessionStorage.setItem('member_id', String(result.member.member_id));
+			localStorage.setItem('member_id', String(result.member.member_id));
 		}
 
 		window.location.assign(

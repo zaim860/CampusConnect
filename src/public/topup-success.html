@@ -1,49 +1,105 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Top-Up Successful</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="./css/topup.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Top-Up Successful | Campus Connect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/hero.css" />
+    <link rel="stylesheet" href="./css/pages/topup.css" />
   </head>
   <body>
-    <div class="topup-container" style="text-align: center; margin-top: 40px;">
-      <div style="font-size: 54px; color: #28a745; margin-bottom: 12px;">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
+    <!-- Sidebar is injected here by navbar.js -->
+    <div id="sidebar-container"></div>
 
-      <h1>Payment Received!</h1>
-      <p id="subheading">Verifying payment with Stripe and updating your wallet balance...</p>
+    <main class="main-content">
+      <!-- HERO BANNER -->
+      <div class="profile-hero">
+        <div class="hero-top-bar">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <h2>Top-Up Confirmation</h2>
+          </div>
 
-      <div id="receiptBox" class="wallet-box" style="display: none; text-align: left; margin: 24px auto;">
-        <div style="width: 100%;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span>Payment Status:</span>
-            <strong style="color: #28a745;">COMPLETED</strong>
+          <div class="hero-icons">
+            <a href="/budget.html" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 8px;">
+              <i class="fa-solid fa-arrow-left"></i> Back to Wallet
+            </a>
           </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span>Amount Added:</span>
-            <strong id="creditedAmount" style="color: #007bff;">+$0.00</strong>
+        </div>
+
+        <div style="text-align: center; padding: 10px 0 20px;">
+          <div style="font-size: 54px; color: #a7f3d0; margin-bottom: 8px;">
+            <i class="fa-solid fa-circle-check"></i>
           </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span>Updated Wallet Balance:</span>
-            <strong id="newBalance" style="color: #28a745;">$0.00</strong>
-          </div>
+          <h1 style="color: white; font-size: 28px;">Payment Successful!</h1>
+          <p id="subheading" style="color: #dbeafe; font-size: 15px; margin-top: 6px;">
+            Verifying payment with Stripe and updating your wallet balance...
+          </p>
         </div>
       </div>
 
-      <div style="margin-top: 24px;">
-        <a href="/topup.html" class="submit-btn" style="text-decoration: none; display: inline-flex; width: auto; padding: 10px 24px;">
-          <i class="fa-solid fa-wallet"></i> Return to Wallet
-        </a>
-        <div style="margin-top: 12px;">
-          <a href="/" class="nav-link">Back to Home Table</a>
-        </div>
-      </div>
-    </div>
+      <div class="page-content-wrap">
+        <section class="card" style="max-width: 600px; margin: -20px auto 0; width: 100%; text-align: center;">
+          <!-- Receipt Box -->
+          <div id="receiptBox" style="display: none; background: #f8fafc; border: 1px solid var(--light-blue); border-radius: 12px; padding: 20px; text-align: left; margin: 12px 0 24px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+              <span style="color: var(--dark-grey); font-size: 14px;">Payment Status:</span>
+              <strong style="color: #059669; font-weight: 700;">COMPLETED</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+              <span style="color: var(--dark-grey); font-size: 14px;">Amount Added:</span>
+              <strong id="creditedAmount" style="color: var(--primary-blue); font-size: 16px;">+$0.00</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+              <span style="color: var(--dark-grey); font-size: 14px;">Updated Wallet Balance:</span>
+              <strong id="newBalance" style="color: var(--deep-navy); font-size: 18px;">$0.00</strong>
+            </div>
+          </div>
 
+          <!-- Action Navigation Buttons -->
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="/budget.html" class="btn-submit-pay" style="text-decoration: none; width: auto; padding: 12px 24px;">
+              <i class="fa-solid fa-chart-pie"></i> Return to Wallet
+            </a>
+            <a href="/expenses.html" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 12px 20px; border-radius: 10px; text-decoration: none; background: #f1f5f9; color: var(--deep-navy); border: 1px solid var(--light-blue);">
+              <i class="fa-solid fa-clock-rotate-left"></i> View Transaction History
+            </a>
+            <a href="/" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 12px 20px; border-radius: 10px; text-decoration: none; color: var(--dark-grey);">
+              Back to Home
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="./js/components/navbar.js"></script>
     <script>
+      async function checkAuth() {
+        if (window.loggedInMemberId) return;
+        const stored = localStorage.getItem('member_id') || sessionStorage.getItem('member_id');
+        if (stored) {
+          window.loggedInMemberId = Number(stored);
+          return;
+        }
+        try {
+          const res = await fetch('/auth/me');
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.member && data.member.member_id) {
+              window.loggedInMemberId = data.member.member_id;
+              sessionStorage.setItem('member_id', String(data.member.member_id));
+              return;
+            }
+          }
+        } catch {}
+        window.location.href = '/login.html';
+      }
+      checkAuth();
+
       const urlParams = new URLSearchParams(window.location.search);
       const sessionId = urlParams.get('session_id');
 
@@ -53,7 +109,7 @@
           .then(data => {
             if (data.success) {
               document.getElementById('subheading').textContent = 'Your student budget wallet balance has been successfully credited.';
-              document.getElementById('receiptBox').style.display = 'flex';
+              document.getElementById('receiptBox').style.display = 'block';
               document.getElementById('creditedAmount').textContent = `+$${parseFloat(data.amount).toFixed(2)} ${data.currency}`;
               document.getElementById('newBalance').textContent = `$${parseFloat(data.wallet.wallet_balance).toFixed(2)} ${data.currency}`;
             } else {

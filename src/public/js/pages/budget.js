@@ -31,18 +31,25 @@ document.addEventListener("DOMContentLoaded", () => {
     // TRANSACTIONS
     // =========================
     const TYPES = {
-        topup:      { icon: "fa-plus",                    label: "Top up",     sign: "+", cls: "in" },
-        withdrawal: { icon: "fa-arrow-up-from-bracket",   label: "Withdrawal", sign: "-", cls: "" },
-        refund:     { icon: "fa-arrow-rotate-left",       label: "Refund",     sign: "+", cls: "in" },
-        expense:    { icon: "fa-utensils",                label: "Expense",    sign: "-", cls: "" }
+        topup:      { icon: "fa-plus",                  label: "Top up",     sign: "+", cls: "in" },
+        refund:     { icon: "fa-rotate-left",           label: "Refund",     sign: "+", cls: "in" },
+        withdrawal: { icon: "fa-arrow-up-from-bracket", label: "Withdrawal", sign: "-", cls: "" },
+        expense:    { icon: "fa-utensils",              label: "Expense",    sign: "-", cls: "" }
     };
 
     function renderRecent(list) {
         txList.innerHTML = "";
+
+        if (list === null) {
+            txList.innerHTML = `<li class="empty">Couldn't load your activity.<br>Please refresh the page.</li>`;
+            return;
+        }
+
         if (list.length === 0) {
             txList.innerHTML = `<li class="empty">No activity yet.<br><a href="/topup.html">Top up your wallet</a> to get started.</li>`;
             return;
         }
+
         list.slice(0, 5).forEach(tx => {
             const t = TYPES[tx.type] || TYPES.expense;
             const li = document.createElement("li");
@@ -106,13 +113,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // =========================
+    // INIT (via security code gate)
+    // =========================
     window.protectBudget(data => {
-        balance = Number(data.balance);
+        balance = Number(data.balance) || 0;
         balanceSub.textContent = balance === 0
             ? "Your wallet is empty. Top up to start ordering."
             : "Ready to spend at campus stalls.";
+        const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
+        transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         renderBalance();
-        renderRecent(data.transactions);
-        renderWeek(data.transactions);
+        renderRecent(transactions);
+        renderWeek(transactions);
     });
 });

@@ -2,9 +2,162 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const searchForm = document.getElementById("searchForm");
     const searchInput = document.getElementById("searchInput");
+    const walletAmount = document.getElementById("walletAmount");
 
     // Cached list of every stall, loaded on the first search
     let allStalls = null;
+
+
+    // =========================
+    // WALLET BALANCE
+    // =========================
+
+    async function loadWalletBalance() {
+
+        try {
+
+            const response = await fetch("/wallet/me");
+
+            if (response.status === 401) {
+                window.location.href = "/login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("wallet request failed");
+            }
+
+            const wallet = await response.json();
+            const balance = parseFloat(wallet.wallet_balance) || 0;
+
+            walletAmount.textContent = `$${balance.toFixed(2)}`;
+
+        } catch (error) {
+
+            console.error("Error loading wallet balance:", error);
+            walletAmount.textContent = "$--.--";
+
+        }
+
+    }
+
+    loadWalletBalance();
+
+
+    // =========================
+    // SPENDING THIS WEEK
+    // Uses GET /wallet/me/transactions (same as budget.js)
+    // =========================
+
+    const spentAmount = document.getElementById("spentAmount");
+    const budgetAmount = document.getElementById("budgetAmount");
+    const progressBar = document.getElementById("progressBar");
+    const spendingNote = document.getElementById("spendingNote");
+    const weekChart = document.getElementById("weekChart");
+
+    const money = n => `$${Number(n || 0).toFixed(2)}`;
+
+    // Weekly budget isn't built yet, so hide its UI for now.
+    // When the feature exists, delete these two lines and restore the budget logic.
+    budgetAmount.parentElement.style.display = "none";   // the "of $0.00" part
+    progressBar.style.display = "none";                  // the progress bar
+
+    async function loadTransactions() {
+
+        try {
+
+            const response = await fetch("/wallet/me/transactions");
+
+            if (response.status === 401) {
+                window.location.href = "/login.html";
+                return null;
+            }
+
+            if (!response.ok) {
+                throw new Error("transactions request failed");
+            }
+
+            const data = await response.json();
+            return Array.isArray(data) ? data : [];
+
+        } catch (error) {
+
+            console.error("Error loading transactions:", error);
+            return null;
+
+        }
+
+    }
+
+    function renderSpending(list) {
+
+        // Last 7 days, oldest first, today last
+        const days = [];
+
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() - i);
+            days.push({
+                date: d,
+                spent: 0,
+                label: d.toLocaleDateString("en-SG", { weekday: "short" })
+            });
+        }
+
+        list.forEach(tx => {
+
+            if (tx.type !== "expense") return;
+
+            const when = new Date(tx.created_at);
+            when.setHours(0, 0, 0, 0);
+
+            const day = days.find(d => d.date.getTime() === when.getTime());
+            if (day) day.spent += parseFloat(tx.amount) || 0;
+
+        });
+
+        const spent = days.reduce((sum, d) => sum + d.spent, 0);
+
+        // Total + note
+        spentAmount.textContent = money(spent);
+
+        spendingNote.textContent = spent === 0
+            ? "No spending yet this week."
+            : `Daily average: ${money(spent / 7)}`;
+
+        // Daily bars
+        const max = Math.max(...days.map(d => d.spent), 1);
+
+        weekChart.innerHTML = "";
+
+        days.forEach((d, i) => {
+
+            const col = document.createElement("div");
+            col.className = "day" + (i === 6 ? " today" : "");
+            col.title = `${d.label}: ${money(d.spent)}`;
+            col.innerHTML = `
+                <div class="day-bar" style="height:${Math.max((d.spent / max) * 100, 3)}%"></div>
+                <span class="day-label">${d.label}</span>`;
+
+            weekChart.appendChild(col);
+
+        });
+
+    }
+
+    renderSpending([]);
+
+    loadTransactions().then(list => {
+
+        if (list === null) {
+            spendingNote.textContent = "Couldn't load your spending. Please refresh.";
+            return;
+        }
+
+        renderSpending(list);
+
+    });
 
 
     // =========================
@@ -195,7 +348,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-    // Remove the old message as soon as the user edits the search
     searchInput.addEventListener("input", clearFeedback);
+
+    async function loadHomeWallet() {
+        const walletEl = document.getElementById("walletAmount");
+        if (!walletEl) return;
+        try {
+            const authRes = await fetch("/auth/me");
+            if (!authRes.ok) return;
+            const authData = await authRes.json();
+            const memberId = authData?.member?.member_id;
+            if (!memberId) return;
+            const res = await fetch(`/wallet/${memberId}`);
+            if (res.ok) {
+                const wallet = await res.json();
+                walletEl.textContent = `$${Number(wallet.wallet_balance || 0).toFixed(2)}`;
+            }
+        } catch {}
+    }
+    loadHomeWallet();
 
 });

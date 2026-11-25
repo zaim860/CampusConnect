@@ -19,10 +19,23 @@ async function getMemberOrdersByStatus(memberId, statuses) {
             o.status, 
             o.total_amount, 
             o.order_date,
-            json_agg(json_build_object('name', f.food_name, 'qty', oi.quantity, 'price', oi.subtotal)) as items
+            MAX(t.description) AS transaction_desc,
+            json_agg(
+                json_build_object(
+                    'name', f.food_name,
+                    'qty', oi.quantity,
+                    'price', oi.subtotal,
+                    'stall', s.stall_name,
+                    'food_court', fc.food_court_name,
+                    'remarks', oi.remarks
+                )
+            ) AS items
         FROM sale_order o
         JOIN sale_order_item oi ON o.order_id = oi.order_id
         JOIN food_item f ON oi.food_id = f.food_id
+        JOIN stall s ON f.stall_id = s.stall_id
+        JOIN food_court fc ON s.food_court_id = fc.food_court_id
+        LEFT JOIN transaction t ON o.order_id = t.order_id AND t.trsc_type = 'PURCHASE'
         WHERE o.member_id = $1 AND o.status = ANY($2::varchar[])
         GROUP BY o.order_id, o.status, o.total_amount, o.order_date
         ORDER BY o.order_date DESC

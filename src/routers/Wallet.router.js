@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   getWalletByMemberId,
   getLatestStripePayment,
+  getTransactionsByMemberId,
   topUpWallet,
   withdrawFromWallet,
 } = require('../models/Wallet.model');
@@ -17,10 +18,7 @@ const CURRENCY = (process.env.CURRENCY || 'sgd').toLowerCase();
  * Helper to resolve the authenticated member ID.
  */
 function resolveMemberId(req) {
-  if (req.user && req.user.member_id) return Number(req.user.member_id);
-  if (req.session && req.session.member_id) return Number(req.session.member_id);
-  if (req.body && req.body.memberId) return Number(req.body.memberId);
-  return 1;
+  return Number(req.session.memberId);
 }
 
 /**
@@ -40,7 +38,10 @@ router.get('/config', (req, res) => {
  */
 router.get('/:memberId', async (req, res, next) => {
   try {
-    const memberId = Number(req.params.memberId);
+    const memberId = req.params.memberId === 'me' ? resolveMemberId(req) : Number(req.params.memberId);
+    if (!memberId) {
+      return res.status(req.params.memberId === 'me' ? 401 : 400).json({ error: req.params.memberId === 'me' ? 'Please log in.' : 'Invalid member ID' });
+    }
     if (isNaN(memberId)) {
       return res.status(400).json({ error: 'Invalid member ID' });
     }
@@ -60,6 +61,27 @@ router.get('/:memberId', async (req, res, next) => {
 });
 
 /**
+ * GET /wallet/:memberId/transactions
+ * Retrieve a member's transaction history (newest first) for the budget page.
+ */
+router.get('/:memberId/transactions', async (req, res, next) => {
+  try {
+    const memberId = req.params.memberId === 'me' ? resolveMemberId(req) : Number(req.params.memberId);
+    if (!memberId) {
+      return res.status(req.params.memberId === 'me' ? 401 : 400).json({ error: req.params.memberId === 'me' ? 'Please log in.' : 'Invalid member ID' });
+    }
+    if (isNaN(memberId)) {
+      return res.status(400).json({ error: 'Invalid member ID' });
+    }
+
+    const transactions = await getTransactionsByMemberId(memberId);
+    res.status(200).json(transactions);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * POST /wallet/topup/create-session
  * Create a Stripe Checkout session with custom price range.
  */
@@ -73,6 +95,9 @@ router.post('/topup/create-session', async (req, res, next) => {
 
     const { amount, description } = req.body;
     const memberId = resolveMemberId(req);
+    if (!memberId) {
+      return res.status(401).json({ error: 'Please log in.' });
+    }
     const parsedAmount = parseFloat(amount);
 
     // Validate custom price range (min $1.00, max $1000.00)
@@ -194,6 +219,9 @@ router.post('/withdraw', async (req, res, next) => {
 
     const { amount, description } = req.body;
     const memberId = resolveMemberId(req);
+    if (!memberId) {
+      return res.status(401).json({ error: 'Please log in.' });
+    }
     const parsedAmount = parseFloat(amount);
 
     if (isNaN(parsedAmount) || parsedAmount < 1.0) {
