@@ -247,6 +247,69 @@ async function withdrawFromWallet({
   }
 }
 
+async function getBudgetGoalByMemberId(memberId) {
+  const walletQuery = `
+    SELECT wallet_id, weekly_budget, wallet_balance
+    FROM wallet
+    WHERE member_id = $1
+  `;
+  const walletRes = await pool.query(walletQuery, [memberId]);
+  if (walletRes.rows.length === 0) {
+    throw new Error(`Wallet not found for member ${memberId}`);
+  }
+
+  const wallet = walletRes.rows[0];
+  const weeklyBudget = parseFloat(wallet.weekly_budget) || 100.0;
+
+  const spendQuery = `
+    SELECT COALESCE(SUM(trsc_amt), 0) AS total_spent
+    FROM transaction
+    WHERE wallet_id = $1
+      AND trsc_type IN ('PURCHASE', 'EXPENSE')
+      AND date_of_trsc >= NOW() - INTERVAL '7 days'
+  `;
+  const spendRes = await pool.query(spendQuery, [wallet.wallet_id]);
+  const spentThisWeek = parseFloat(spendRes.rows[0].total_spent) || 0.0;
+
+  const percentage = weeklyBudget > 0 ? (spentThisWeek / weeklyBudget) * 100 : 0;
+  const remaining = Math.max(0, weeklyBudget - spentThisWeek);
+
+  let status = 'on_track';
+  if (percentage >= 100) {
+    status = 'exceeded';
+  } else if (percentage >= 75) {
+    status = 'warning';
+  }
+
+  return {
+    weeklyBudget: parseFloat(weeklyBudget.toFixed(2)),
+    spentThisWeek: parseFloat(spentThisWeek.toFixed(2)),
+    remaining: parseFloat(remaining.toFixed(2)),
+    percentage: parseFloat(percentage.toFixed(1)),
+    status,
+  };
+}
+
+async function updateWeeklyBudget(memberId, weeklyBudget) {
+  const numBudget = parseFloat(weeklyBudget);
+  if (isNaN(numBudget) || numBudget <= 0) {
+    throw new Error('Weekly budget must be a positive number');
+  }
+
+  const query = `
+    UPDATE wallet
+    SET weekly_budget = $1
+    WHERE member_id = $2
+    RETURNING *
+  `;
+  const res = await pool.query(query, [numBudget, memberId]);
+  if (res.rows.length === 0) {
+    throw new Error(`Wallet not found for member ${memberId}`);
+  }
+
+  return res.rows[0];
+}
+
 module.exports = {
   getWalletByMemberId,
   getWalletById,
@@ -254,4 +317,6 @@ module.exports = {
   getTransactionsByMemberId,
   topUpWallet,
   withdrawFromWallet,
+  getBudgetGoalByMemberId,
+  updateWeeklyBudget,
 };

@@ -96,4 +96,52 @@ describe('Wallet Integration Tests', () => {
       expect(res.body.error).toContain('at least $1.00');
     });
   });
+
+  describe('Budget Goal API Integration Tests', () => {
+    describe('GET /wallet/budget-goal', () => {
+      test('should return 200 with budget goal and spending calculation', async () => {
+        const res = await request(app).get('/wallet/budget-goal?memberId=1');
+        expect(res.status).toBe(200);
+        expect(res.body).toHaveProperty('weeklyBudget');
+        expect(res.body).toHaveProperty('spentThisWeek');
+        expect(res.body).toHaveProperty('remaining');
+        expect(res.body).toHaveProperty('percentage');
+        expect(res.body).toHaveProperty('status');
+      });
+
+      test('should reject unauthenticated request with 401', async () => {
+        const res = await request(app)
+          .get('/wallet/budget-goal')
+          .set('x-test-unauthenticated', 'true');
+        expect(res.status).toBe(401);
+      });
+    });
+
+    describe('PUT /wallet/budget-goal', () => {
+      test('should reject non-positive or sub-$1 budget', async () => {
+        const res = await request(app)
+          .put('/wallet/budget-goal')
+          .send({ weeklyBudget: 0.5, memberId: 1 });
+        expect(res.status).toBe(400);
+        expect(res.body.error).toContain('at least $1.00');
+      });
+
+      test('should reject amount exceeding $5,000.00', async () => {
+        const res = await request(app)
+          .put('/wallet/budget-goal')
+          .send({ weeklyBudget: 99999, memberId: 1 });
+        expect(res.status).toBe(400);
+        expect(res.body.error).toContain('cannot exceed $5,000.00');
+      });
+
+      test('should update weekly budget successfully', async () => {
+        const res = await request(app)
+          .put('/wallet/budget-goal')
+          .send({ weeklyBudget: 150, memberId: 1 });
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        expect(res.body.summary.weeklyBudget).toBe(150);
+      });
+    });
+  });
 });
