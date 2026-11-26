@@ -110,7 +110,8 @@ CREATE TABLE sale_order_item (
     food_id INT NOT NULL REFERENCES food_item(food_id),
     quantity INT NOT NULL,
     unit_price DECIMAL(10, 2) NOT NULL,
-    subtotal DECIMAL(10, 2) NOT NULL
+    subtotal DECIMAL(10, 2) NOT NULL,
+    remarks VARCHAR(255)
 );
 
 -- 5. Create financial ledger

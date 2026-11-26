@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CampusConnect | Order Summary</title>
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pages/profile.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* Make sure anything with "hidden" really hides */
+    [hidden] {
+        display: none !important;
+    }
+
+    /* --- PAGE WRAPPER --- */
+    .summary-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 25px 40px 40px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--deep-navy);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .back-link:hover {
+        color: var(--primary-blue);
+    }
+
+    /* --- LOADING / ERROR MESSAGE --- */
+    .page-message {
+        text-align: center;
+        padding: 50px 25px;
+        color: #64748b;
+    }
+
+    .page-message i {
+        font-size: 36px;
+        color: var(--primary-blue);
+        margin-bottom: 15px;
+    }
+
+    .page-message h3 {
+        color: var(--deep-navy);
+        margin-bottom: 8px;
+    }
+
+    /* --- SUMMARY CARDS --- */
+    .summary-card {
+        background-color: var(--white);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-card-title {
+        color: var(--deep-navy);
+        font-size: 18px;
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* --- STATUS HEADER --- */
+    .status-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .status-main {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .status-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .status-main h1 {
+        color: var(--deep-navy);
+        font-size: 22px;
+        margin-bottom: 6px;
+    }
+
+    .status-main p {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    /* Status colours */
+    .status-icon.preparing  { background-color: #FEF3C7; color: #D97706; }
+    .status-badge.preparing { background-color: #FEF3C7; color: #B45309; }
+
+    .status-icon.completed  { background-color: #DCFCE7; color: #16A34A; }
+    .status-badge.completed { background-color: #DCFCE7; color: #15803D; }
+
+    .status-icon.cancelled  { background-color: #FEE2E2; color: #DC2626; }
+    .status-badge.cancelled { background-color: #FEE2E2; color: #B91C1C; }
+
+    .status-icon.refund     { background-color: #EDE9FE; color: #7C3AED; }
+    .status-badge.refund    { background-color: #EDE9FE; color: #6D28D9; }
+
+    .order-meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 25px;
+        padding: 18px;
+        border-radius: 10px;
+        background-color: var(--light-blue);
+    }
+
+    .order-meta span {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .order-meta strong {
+        color: var(--deep-navy);
+        font-size: 15px;
+    }
+
+    /* --- PROGRESS TRACKER --- */
+    .progress-tracker {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        margin: 10px 0 5px;
+    }
+
+    .progress-line,
+    .progress-fill {
+        position: absolute;
+        top: 20px;
+        height: 4px;
+    }
+
+    .progress-line {
+        background-color: #e2e8f0;
+        z-index: 0;
+    }
+
+    .progress-fill {
+        background-color: var(--primary-blue);
+        z-index: 1;
+    }
+
+    .progress-fill.cancelled {
+        background-color: #FCA5A5;
+    }
+
+    .progress-step {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .step-circle {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 3px solid #e2e8f0;
+        background-color: var(--white);
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .progress-step.done .step-circle {
+        background-color: var(--primary-blue);
+        border-color: var(--primary-blue);
+        color: var(--white);
+    }
+
+    .progress-step.current .step-circle {
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+        box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.15);
+    }
+
+    .progress-step.cancelled .step-circle {
+        background-color: #DC2626;
+        border-color: #DC2626;
+        color: var(--white);
+    }
+
+    .step-label {
+        font-size: 13px;
+        font-weight: bold;
+        color: #94a3b8;
+    }
+
+    .progress-step.done .step-label,
+    .progress-step.current .step-label {
+        color: var(--deep-navy);
+    }
+
+    .progress-step.cancelled .step-label {
+        color: #DC2626;
+    }
+
+    .step-time {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 3px;
+    }
+
+    /* --- ORDER ITEMS --- */
+    .order-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .order-item img {
+        width: 70px;
+        height: 70px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .item-info {
+        flex: 1;
+    }
+
+    .item-info h4 {
+        color: var(--deep-navy);
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .item-stall {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .item-price {
+        text-align: right;
+        flex-shrink: 0;
+    }
+
+    .item-qty {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .item-subtotal {
+        font-size: 16px;
+        font-weight: bold;
+        color: var(--deep-navy);
+    }
+
+    .empty-text {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    /* --- PAYMENT SUMMARY --- */
+    .payment-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: #475569;
+        margin-bottom: 12px;
+    }
+
+    .payment-row.total {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed #cbd5e1;
+        font-size: 18px;
+        font-weight: bold;
+        color: var(--deep-navy);
+    }
+
+    .payment-row.total span:last-child {
+        color: var(--primary-blue);
+    }
+
+    .payment-info {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .payment-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .payment-line i {
+        color: var(--primary-blue);
+    }
+
+    .payment-line.refund i {
+        color: #7C3AED;
+    }
+
+    /* --- ACTION BUTTONS --- */
+    .summary-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: 0.2s;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-blue);
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        opacity: 0.9;
+    }
+
+    .btn-outline {
+        background-color: var(--white);
+        color: var(--deep-navy);
+        border: 1px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+        background-color: var(--light-blue);
+    }
+
+    .btn-outline-danger {
+        background-color: var(--white);
+        color: #DC2626;
+        border: 1px solid #FCA5A5;
+    }
+
+    .btn-outline-danger:hover {
+        background-color: #FEF2F2;
+    }
+
+    /* --- RESPONSIVE --- */
+    @media (max-width: 768px) {
+        .summary-wrapper { padding: 20px 15px 30px; }
+        .order-meta { grid-template-columns: 1fr; }
+        .step-label { font-size: 11px; }
+        .step-time { display: none; }
+        .summary-actions { flex-direction: column-reverse; }
+        .btn { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+        .order-item img { width: 55px; height: 55px; }
+        .step-circle { width: 36px; height: 36px; font-size: 13px; }
+        .progress-line,
+        .progress-fill { top: 16px; }
+    }
+</style>
+
+</head>
+
+<body>
+
+<!-- Navigation Bar -->
+<div id="sidebar-container"></div>
+
+<main class="main-content">
+
+    <!-- BLUE TOP BAR (styles from profile.css) -->
+    <div class="profile-hero" style="padding-bottom: 30px;">
+        <div class="hero-top-bar" style="margin-bottom: 0;">
+
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2>Order Summary</h2>
+            </div>
+
+            <div class="hero-icons">
+                <a href="/cart"><i class="fa-solid fa-cart-shopping"></i></a>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="summary-wrapper">
+
+        <a href="profile.html" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to My Purchases
+        </a>
+
+
+        <!-- LOADING / ERROR MESSAGE -->
+        <div class="summary-card page-message" id="pageMessage">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <h3>Loading order...</h3>
+            <p>Please wait a moment.</p>
+        </div>
+
+
+        <!-- ORDER DETAILS (shown once loaded) -->
+        <div id="orderDetails" hidden>
+
+            <!-- STATUS HEADER -->
+            <div class="summary-card">
+
+                <div class="status-header">
+
+                    <div class="status-main">
+                        <div class="status-icon" id="statusIcon"></div>
+                        <div>
+                            <h1 id="statusTitle"></h1>
+                            <p id="statusMessage"></p>
+                        </div>
+                    </div>
+
+                    <span class="status-badge" id="orderStatus"></span>
+
+                </div>
+
+                <div class="order-meta">
+                    <div>
+                        <span>Order ID</span>
+                        <strong id="orderId"></strong>
+                    </div>
+                    <div>
+                        <span>Order Date</span>
+                        <strong id="orderDate"></strong>
+                    </div>
+                    <div>
+                        <span>Collection Point</span>
+                        <strong id="collectionPoint"></strong>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- ORDER PROGRESS -->
+            <div class="summary-card">
+
+                <h3 class="summary-card-title">Order Progress</h3>
+
+                <div class="progress-tracker" id="progressTracker"></div>
+
+            </div>
+
+
+            <!-- ORDER ITEMS -->
+            <div class="summary-card">
+
+                <h3 class="summary-card-title">Order Items (<span id="itemCount">0</span>)</h3>
+
+                <div id="orderItems"></div>
+
+            </div>
+
+
+            <!-- PAYMENT SUMMARY -->
+            <div class="summary-card">
+
+                <h3 class="summary-card-title">Payment Summary</h3>
+
+                <div class="payment-row">
+                    <span id="subtotalLabel">Subtotal</span>
+                    <span id="subtotalAmount">$0.00</span>
+                </div>
+
+                <div class="payment-row total">
+                    <span>Order Total</span>
+                    <span id="totalAmount">$0.00</span>
+                </div>
+
+                <!-- Filled from the transaction table (hidden if none) -->
+                <div class="payment-info" id="paymentInfo" hidden></div>
+
+            </div>
+
+
+            <!-- ACTIONS (buttons change with the status) -->
+            <div class="summary-actions" id="summaryActions"></div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script src="js/components/navbar.js"></script>
+<script src="js/pages/orderSummary.js"></script>
+
+</body>
+</html>

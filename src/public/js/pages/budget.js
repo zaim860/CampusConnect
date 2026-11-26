@@ -174,20 +174,30 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
     }
+    // =========================
+    // EXPORT STATEMENT (shared popup: js/components/exportStatement.js)
+    // =========================
+    let allTransactions = [];
+    document.getElementById("exportBtn").addEventListener("click", e => {
+        e.preventDefault();
+        ExportStatement.open({ transactions: allTransactions, showPeriod: true, opener: e.currentTarget });
+    });
 
     // =========================
     // INIT (via security code gate)
     // =========================
     window.protectBudget(data => {
-        balance = Number(data.balance) || 0;
-        balanceSub.textContent = balance === 0
-            ? "Your wallet is empty. Top up to start ordering."
-            : "Ready to spend at campus stalls.";
-        const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
-        transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        renderBalance();
-        renderRecent(transactions);
-        renderWeek(transactions);
-        loadBudgetGoal();
-    });
+    balance = Number(data.balance) || 0;
+    balanceSub.textContent = balance === 0
+        ? "Your wallet is empty. Top up to start ordering." : "Ready to spend at campus stalls.";
+    const transactions = Array.isArray(data.transactions)
+        ? [...data.transactions] : [];
+    transactions.sort((a, b) =>
+        new Date(b.created_at) - new Date(a.created_at));
+    allTransactions = transactions;
+    renderBalance();
+    renderRecent(transactions);
+    renderWeek(transactions);
+    loadBudgetGoal();
+});
 });

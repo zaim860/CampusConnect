@@ -75,6 +75,92 @@ async function addItemToCart(cartId, foodId, quantity = 1) {
     }
 }
 
+async function processCheckout(memberId, cartItemIds, voucherCode, pickupTime) {
+    const client = await db.connect();
+    try {
+        await client.query('BEGIN');
+
+        // 1. Fetch selected cart items belonging to this member
+        const itemsRes = await client.query(`
+            SELECT ci.cart_item_id, ci.food_id, ci.quantity, ci.remarks, f.price
+            FROM cart_item ci
+            JOIN cart c ON ci.cart_id = c.cart_id
+            JOIN food_item f ON ci.food_id = f.food_id
+            WHERE c.member_id = $1 AND ci.cart_item_id = ANY($2::int[])
+        `, [memberId, cartItemIds]);
+
+        if (itemsRes.rows.length === 0) {
+            const err = new Error("Selected cart items not found.");
+            err.statusCode = 400;
+            throw err;
+        }
+
+        // 2. Calculate subtotal & apply 20% FAS discount on the server
+        let subtotal = 0;
+        for (const item of itemsRes.rows) {
+            subtotal += parseFloat(item.price) * item.quantity;
+        }
+        const discount = voucherCode === 'FAS20' ? subtotal * 0.20 : 0;
+        const finalTotal = Number((subtotal - discount).toFixed(2));
+
+        // 3. Check & deduct wallet balance
+        const walletRes = await client.query(
+            `SELECT wallet_id, wallet_balance FROM wallet WHERE member_id = $1 FOR UPDATE`,
+            [memberId]
+        );
+        if (walletRes.rows.length === 0 || parseFloat(walletRes.rows[0].wallet_balance) < finalTotal) {
+            const err = new Error("Insufficient wallet balance.");
+            err.statusCode = 400;
+            throw err;
+        }
+
+        const walletId = walletRes.rows[0].wallet_id;
+        await client.query(
+            `UPDATE wallet SET wallet_balance = wallet_balance - $1 WHERE wallet_id = $2`,
+            [finalTotal, walletId]
+        );
+
+        // 4. Create sale_order
+        const orderRes = await client.query(
+            `INSERT INTO sale_order (member_id, total_amount, status) VALUES ($1, $2, 'PREPARING') RETURNING order_id`,
+            [memberId, finalTotal]
+        );
+        const orderId = orderRes.rows[0].order_id;
+
+        // 5. Insert sale_order_items
+        for (const item of itemsRes.rows) {
+            const unitPrice = parseFloat(item.price);
+            const itemSubtotal = Number((unitPrice * item.quantity).toFixed(2));
+            await client.query(
+                `INSERT INTO sale_order_item (order_id, food_id, quantity, unit_price, subtotal, remarks)
+                 VALUES ($1, $2, $3, $4, $5, $6)`,
+                [orderId, item.food_id, item.quantity, unitPrice, itemSubtotal, item.remarks || null]
+            );
+        }
+
+        // 6. Record wallet transaction
+        const desc = `Order #${orderId} (Pickup: ${pickupTime || 'ASAP'}${voucherCode === 'FAS20' ? ', FAS 20% Off' : ''})`;
+        await client.query(
+            `INSERT INTO transaction (wallet_id, order_id, trsc_type, trsc_amt, description) VALUES ($1, $2, 'PURCHASE', $3, $4)`,
+            [walletId, orderId, finalTotal, desc]
+        );
+
+        // 7. Remove checked-out items from cart
+        await client.query(
+            `DELETE FROM cart_item WHERE cart_item_id = ANY($1::int[])`,
+            [cartItemIds]
+        );
+
+        await client.query('COMMIT');
+        return { orderId, finalTotal };
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+}
+
 module.exports = { 
     getOrCreateCart, 
     getCartItems, 
@@ -82,5 +168,6 @@ module.exports = {
     addItemToCart,
     updateItemQuantity, 
     updateItemRemarks, 
-    deleteItem 
+    deleteItem,
+    processCheckout
 };

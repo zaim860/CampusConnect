@@ -109,7 +109,6 @@ router.get('/:memberId', async (req, res, next) => {
 
 /**
  * GET /wallet/:memberId/transactions
- * Retrieve all transactions (top-ups, withdrawals, expenses) formatted for the budget page.
  * Retrieve a member's transaction history (newest first) for the budget page.
  */
 router.get('/:memberId/transactions', async (req, res, next) => {
