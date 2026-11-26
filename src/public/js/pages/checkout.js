@@ -213,7 +213,10 @@ async function placeOrder() {
         sessionStorage.removeItem('appliedPromoCode');
 
         // Go straight to the new order's summary page
-        window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
+        setTimeout(() => {
+            window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
+        }, 3000);
+        
     } catch (error) {
         errorEl.textContent = error.message;
         errorEl.hidden = false;

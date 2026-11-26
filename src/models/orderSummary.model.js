@@ -29,6 +29,7 @@ module.exports.getOrderItems = async function (orderId) {
             soi.quantity,
             soi.unit_price,
             soi.subtotal,
+            soi.remarks,
             fi.food_name,
             fi.food_image,
             s.stall_name,
@@ -69,24 +70,110 @@ module.exports.getOrderTransactions = async function (orderId) {
 
 };
 
-// Cancel order (only if it is still preparing)
-// Returns the updated order, or null if nothing was changed
+// Cancel an order and refund the member's wallet.
+// Everything happens in one database transaction:
+// if any step fails, nothing is saved.
 module.exports.cancelOrder = async function (orderId, memberId) {
 
-    const sql = `
-        UPDATE sale_order
-        SET status = 'CANCELLED'
-        WHERE order_id = $1
-          AND member_id = $2
-          AND status = 'PREPARING'
-        RETURNING
-            order_id,
-            status
-    `;
+    const client = await pool.connect();
 
-    const result = await pool.query(sql, [orderId, memberId]);
+    try {
 
-    return result.rows[0] || null;
+        await client.query('BEGIN');
+
+        // 1. Get the order and lock it, so it can't be cancelled twice at the same time
+        const orderSql = `
+            SELECT
+                order_id,
+                status
+            FROM sale_order
+            WHERE order_id = $1
+              AND member_id = $2
+            FOR UPDATE
+        `;
+
+        const orderResult = await client.query(orderSql, [orderId, memberId]);
+
+        if (orderResult.rows.length === 0) {
+            const error = new Error("Order not found.");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        if (orderResult.rows[0].status !== 'PREPARING') {
+            const error = new Error("Only orders that are being prepared can be cancelled.");
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // 2. Find how much was paid for this order, and from which wallet
+        const purchaseSql = `
+            SELECT
+                wallet_id,
+                ABS(trsc_amt) AS amount
+            FROM transaction
+            WHERE order_id = $1
+              AND trsc_type = 'PURCHASE'
+            ORDER BY date_of_trsc
+            LIMIT 1
+        `;
+
+        const purchaseResult = await client.query(purchaseSql, [orderId]);
+
+        // 3. Mark the order as cancelled
+        const cancelSql = `
+            UPDATE sale_order
+            SET status = 'CANCELLED'
+            WHERE order_id = $1
+        `;
+
+        await client.query(cancelSql, [orderId]);
+
+        let refundAmount = 0;
+
+        // 4. If the order was paid for, put the money back and record the refund
+        if (purchaseResult.rows.length > 0) {
+
+            const walletId = purchaseResult.rows[0].wallet_id;
+            const amount = purchaseResult.rows[0].amount;
+
+            const walletSql = `
+                UPDATE wallet
+                SET wallet_balance = wallet_balance + $1
+                WHERE wallet_id = $2
+            `;
+
+            await client.query(walletSql, [amount, walletId]);
+
+            const refundSql = `
+                INSERT INTO transaction (wallet_id, order_id, trsc_type, trsc_amt, description)
+                VALUES ($1, $2, 'REFUND', $3, $4)
+            `;
+
+            await client.query(refundSql, [walletId, orderId, amount, `Refund for cancelled order #${orderId}`]);
+
+            refundAmount = parseFloat(amount);
+
+        }
+
+        await client.query('COMMIT');
+
+        return {
+            orderId: orderId,
+            status: 'CANCELLED',
+            refundAmount: refundAmount
+        };
+
+    } catch (error) {
+
+        await client.query('ROLLBACK');
+        throw error;
+
+    } finally {
+
+        client.release();
+
+    }
 
 };
 

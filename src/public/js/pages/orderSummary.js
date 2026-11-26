@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
 
     const ORDER_API_URL = '/api/orderSummary';
-    
+
     // Same fallback image as foodMenus.js
     const DEFAULT_FOOD_IMAGE = 'images/default-food.jpg';
 
@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
             message: 'This order was cancelled and will not be prepared.',
             steps: times => [
                 { label: 'Order Placed', icon: 'fa-check', state: 'done', time: times.placed },
-                { label: 'Cancelled', icon: 'fa-xmark', state: 'cancelled', time: '' }
+                { label: 'Cancelled', icon: 'fa-xmark', state: 'cancelled', time: times.refunded }
             ],
             actions: [
                 { label: 'Back to My Purchases', icon: 'fa-arrow-left', href: 'profile.html', style: 'btn-outline' },
@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Helpers
     // =====================================
 
-    // Stops food names etc. from being read as HTML
+    // Stops food names, remarks etc. from being read as HTML
     function escapeHtml(text) {
 
         return String(text ?? '').replace(/[&<>"']/g, char => ({
@@ -253,11 +253,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
         items.forEach(item => {
 
-            // e.g. "Hainan Chicken Rice • #01-05 • FC1"
-            const stallParts = [item.stallName, item.stallLocation, item.foodCourtName]
+            // e.g. "Ah Seng Chicken Rice • FC1" (repeats removed)
+            const stallParts = [...new Set([item.stallName, item.stallLocation, item.foodCourtName])]
                 .filter(part => part)
                 .map(part => escapeHtml(part))
                 .join(' • ');
+
+            // Only show the remarks box if the user typed something at checkout
+            const remarksHtml = item.remarks
+                ? `
+                    <div class="item-remarks">
+                        <i class="fa-regular fa-comment-dots"></i>
+                        <span>${escapeHtml(item.remarks)}</span>
+                    </div>
+                `
+                : '';
 
             orderItems.innerHTML += `
                 <div class="order-item">
@@ -275,6 +285,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div class="item-stall">
                             <i class="fa-solid fa-store"></i> ${stallParts}
                         </div>
+
+                        ${remarksHtml}
 
                     </div>
 
@@ -396,12 +408,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // =====================================
-    // Cancel order
+    // Cancel order (refunds the wallet)
     // =====================================
 
     async function cancelOrder(button) {
 
-        if (!confirm('Cancel this order? This cannot be undone.')) return;
+        if (!confirm('Cancel this order? The amount paid will be refunded to your wallet. This cannot be undone.')) return;
 
         const originalHtml = button.innerHTML;
 
@@ -414,11 +426,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 method: 'PUT'
             });
 
+            if (response.status === 401) {
+                window.location.assign('/login.html');
+                return;
+            }
+
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
                 throw new Error(data.error || 'Failed to cancel order.');
             }
+
+            // e.g. "Order cancelled. $7.20 has been refunded to your wallet."
+            alert(data.message);
 
             // Reload so the page switches to the Cancelled view
             await loadOrder();
@@ -556,6 +576,11 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
 
             const response = await fetch(`${ORDER_API_URL}/${encodeURIComponent(orderId)}`, { cache: 'no-store' });
+
+            if (response.status === 401) {
+                window.location.assign('/login.html');
+                return;
+            }
 
             const data = await response.json().catch(() => ({}));
 
