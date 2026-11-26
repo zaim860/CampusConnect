@@ -200,6 +200,32 @@
     color: #64748b;
 }
 
+/* --- FAVOURITES --- */
+.favourites-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: var(--primary-blue);
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.favourites-link .fa-heart {
+    color: #E11D48;
+}
+
+.favourites-link .fa-chevron-right {
+    font-size: 11px;
+}
+
+.favourites-link:hover {
+    background-color: var(--light-blue);
+}
+
 /* --- RESPONSIVE DESIGN --- */
 @media (max-width: 768px) {
     .profile-hero { padding: 25px 20px 50px; }

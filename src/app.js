@@ -14,6 +14,8 @@ const settingsRouter = require('./routers/Settings.router');
 const authRouter = require('./routers/Auth.router');
 const securityCodeRouter = require('./routers/securityCode.router');
 const expenseRouter = require('./routers/Expense.router');
+const favouritesRouter = require('./routers/favourites.router');
+const feedbackRouter = require('./routers/feedback.router');
 
 const app = express();
 
@@ -87,13 +89,15 @@ app.use('/wallet', requireAuth, (req, res, next) => {
 });
 app.use('/wallet', walletRouter);
 
-app.use('/api/foodStalls', foodStallsRouter);
-app.use('/api/foodMenus', foodMenusRouter);
+app.use('/api/foodStalls', requireAuth, foodStallsRouter);
+app.use('/api/foodMenus', requireAuth, foodMenusRouter);
 app.use('/api/cart', requireAuth, cartRouter);
 app.use('/api/orderSummary', requireAuth, orderSummaryRouter);
 app.use('/api/profile', requireAuth, profileRouter);
 app.use('/api/expenses', requireAuth, expenseRouter);
 app.use('/api/budget', requireAuth, securityCodeRouter);
+app.use('/api/favourites', requireAuth, favouritesRouter)
+app.use('/api/feedback', requireAuth, feedbackRouter);
 
 app.use('/auth/settings', requireAuth, settingsRouter);
 app.use('/auth', authRouter);

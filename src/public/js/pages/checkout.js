@@ -51,7 +51,15 @@ async function loadCheckoutData() {
 
         renderStallLocations();
         renderOrderItems();
-        updateTotals();
+
+        // Auto-apply promo code carried over from cart.html
+        const savedPromo = sessionStorage.getItem('appliedPromoCode');
+        if (savedPromo) {
+            document.getElementById('voucher-input').value = savedPromo;
+            applyVoucher();
+        } else {
+            updateTotals();
+        }
     } catch (error) {
         console.error('Error loading checkout:', error);
     }
@@ -202,9 +210,13 @@ async function placeOrder() {
         }
 
         sessionStorage.removeItem('checkoutItemIds');
+        sessionStorage.removeItem('appliedPromoCode');
 
         // Go straight to the new order's summary page
-        window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
+        setTimeout(() => {
+            window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
+        }, 3000);
+        
     } catch (error) {
         errorEl.textContent = error.message;
         errorEl.hidden = false;
