@@ -13,7 +13,7 @@
   margin-top: 16px;
 }
 
-.passcode-dialog {
+.budget-lock {
   width: min(440px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   margin: auto;
@@ -26,11 +26,11 @@
   text-align: center;
 }
 
-.passcode-dialog::backdrop {
+.budget-lock::backdrop {
   background: rgb(22 50 79 / 46%);
 }
 
-.passcode-icon {
+.budget-lock-icon {
   display: grid;
   place-items: center;
   width: 48px;
@@ -42,35 +42,35 @@
   font-size: 19px;
 }
 
-.passcode-dialog h1 {
+.budget-lock h1 {
   font-size: clamp(22px, 5vw, 27px);
   line-height: 1.2;
 }
-.passcode-dialog h1 + p {
+.budget-lock h1 + p {
   margin: 10px 0 24px;
   color: var(--dark-grey);
   line-height: 1.5;
 }
-.passcode-dialog label {
+.budget-lock label {
   display: block;
   margin-bottom: 9px;
   font-size: 14px;
   font-weight: 700;
 }
 
-.passcode-input {
+.budget-code {
   position: relative;
   max-width: 312px;
   margin: 0 auto;
 }
 
-.passcode-slots {
+.budget-code-slots {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(4px, 2vw, 8px);
 }
 
-.passcode-slots span {
+.budget-code-slots span {
   display: grid;
   place-items: center;
   min-height: 43px;
@@ -80,7 +80,7 @@
   background: #f8fbff;
 }
 
-.passcode-slots .filled::before {
+.budget-code-slots .filled::before {
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -88,12 +88,12 @@
   content: '';
 }
 
-.passcode-input:focus-within .current {
+.budget-code:focus-within .current {
   border-color: var(--primary-blue);
   box-shadow: 0 0 0 2px #dbeafe;
 }
 
-.passcode-input input {
+.budget-code input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -104,20 +104,20 @@
   font-size: 16px;
 }
 
-.passcode-error {
+.budget-lock-error {
   margin: 12px 0;
   min-height: 20px;
   color: #a41d2b;
   font-size: 14px;
 }
-.passcode-actions {
+.budget-lock-actions {
   display: flex;
   justify-content: center;
   gap: 10px;
 }
 
-.passcode-cancel,
-.passcode-submit {
+.budget-lock-back,
+.budget-unlock {
   padding: 10px 18px;
   border: 1px solid transparent;
   border-radius: 9px;
@@ -127,29 +127,27 @@
   text-decoration: none;
 }
 
-.passcode-cancel {
+.budget-lock-back {
   border-color: #d4dfed;
-  background: transparent;
   color: var(--deep-navy);
 }
-.passcode-submit {
+.budget-unlock {
   background: #1d4ed8;
   color: var(--white);
 }
-.passcode-submit:disabled {
+.budget-unlock:disabled {
   background: #dae5f4;
   color: #475569;
   cursor: default;
 }
-.passcode-settings {
+.budget-lock-settings {
   display: inline-block;
   margin-top: 16px;
   color: #1d4ed8;
   font-size: 14px;
 }
-.passcode-dialog a:focus-visible,
-.passcode-cancel:focus-visible,
-.passcode-submit:focus-visible {
+.budget-lock a:focus-visible,
+.budget-unlock:focus-visible {
   outline: 2px solid var(--primary-blue);
   outline-offset: 3px;
 }

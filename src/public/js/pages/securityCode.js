@@ -1,28 +1,28 @@
 const securityCodeMarkup = `
     <div class="budget-access-status" id="budgetStatus">
       <p id="budgetStatusMessage" role="status">Checking Budget Tracker access…</p>
-      <button class="passcode-submit" id="budgetRetry" type="button" hidden>Try again</button>
+      <button class="budget-unlock" id="budgetRetry" type="button" hidden>Try again</button>
     </div>
 
-    <dialog class="passcode-dialog" id="budgetLock" aria-labelledby="budgetLockTitle" aria-describedby="budgetLockHelp">
-      <span class="passcode-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+    <dialog class="budget-lock" id="budgetLock" aria-labelledby="budgetLockTitle" aria-describedby="budgetLockHelp">
+      <span class="budget-lock-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
       <h1 id="budgetLockTitle">Unlock Budget Tracker</h1>
       <p id="budgetLockHelp">Enter the six-digit security code you set in Settings.</p>
 
       <form id="budgetUnlockForm">
         <label for="budgetPasscode">Security code</label>
-        <div class="passcode-input">
-          <div class="passcode-slots" aria-hidden="true">
+        <div class="budget-code">
+          <div class="budget-code-slots" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
           <input id="budgetPasscode" type="password" inputmode="numeric" autocomplete="off" autofocus />
         </div>
-        <p class="passcode-error" id="budgetLockError" role="alert"></p>
-        <div class="passcode-actions">
-          <a class="passcode-cancel" href="/">Back</a>
-          <button class="passcode-submit" id="budgetUnlockButton" type="submit" disabled>Unlock</button>
+        <p class="budget-lock-error" id="budgetLockError" role="alert"></p>
+        <div class="budget-lock-actions">
+          <a class="budget-lock-back" href="/">Back</a>
+          <button class="budget-unlock" id="budgetUnlockButton" type="submit" disabled>Unlock</button>
         </div>
-        <a class="passcode-settings" href="/settings">Forgot your code?</a>
+        <a class="budget-lock-settings" href="/settings">Forgot your code?</a>
       </form>
     </dialog>
 `;
@@ -36,7 +36,7 @@ window.protectBudget = function (renderBudget) {
   const lock = document.getElementById('budgetLock');
   const unlockForm = document.getElementById('budgetUnlockForm');
   const passcodeInput = document.getElementById('budgetPasscode');
-  const codeSlots = lock.querySelectorAll('.passcode-slots span');
+  const codeSlots = lock.querySelectorAll('.budget-code-slots span');
   const lockError = document.getElementById('budgetLockError');
   const unlockButton = document.getElementById('budgetUnlockButton');
   let accessRequest;
