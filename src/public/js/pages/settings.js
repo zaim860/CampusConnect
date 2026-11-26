@@ -113,7 +113,7 @@ rows.forEach((row) => {
       ? 'Confirm new payment passcode'
       : 'Confirm new password';
     valueHelp.textContent = isPasscode
-      ? 'Use six digits. Checkout integration is pending.'
+      ? 'Use six digits. You’ll enter this passcode for checkout, wallet top-ups and withdrawals.'
       : 'Leave blank to remove your saved number.';
     valueHelp.hidden = !isPasscode && !isPhone;
     dialog.showModal();
