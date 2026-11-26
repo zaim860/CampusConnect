@@ -368,4 +368,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     loadHomeWallet();
 
+    async function loadWeeklySpendingProgress() {
+        const spentEl = document.getElementById("spentAmount");
+        const budgetEl = document.getElementById("budgetAmount");
+        const progressFill = document.getElementById("progressFill");
+        const progressBar = document.getElementById("progressBar");
+        const spendingNote = document.getElementById("spendingNote");
+
+        if (!spentEl || !budgetEl || !progressFill) return;
+
+        try {
+            const res = await fetch("/wallet/budget-goal");
+            if (!res.ok) return;
+
+            const data = await res.json();
+            spentEl.textContent = `$${data.spentThisWeek.toFixed(2)}`;
+            budgetEl.textContent = `$${data.weeklyBudget.toFixed(2)}`;
+
+            const clampedPercent = Math.min(100, Math.max(0, data.percentage));
+            progressFill.style.width = `${clampedPercent}%`;
+            progressBar.setAttribute("aria-valuenow", String(clampedPercent));
+
+            if (data.status === "exceeded") {
+                progressFill.style.backgroundColor = "#dc2626";
+                spendingNote.textContent = `Alert: You are $${(data.spentThisWeek - data.weeklyBudget).toFixed(2)} over your weekly limit.`;
+                spendingNote.style.color = "#dc2626";
+            } else if (data.status === "warning") {
+                progressFill.style.backgroundColor = "#f59e0b";
+                spendingNote.textContent = `Caution: ${data.percentage}% used. $${data.remaining.toFixed(2)} remaining.`;
+                spendingNote.style.color = "#b45309";
+            } else {
+                progressFill.style.backgroundColor = "#10b981";
+                spendingNote.textContent = `On track: $${data.remaining.toFixed(2)} remaining this week.`;
+                spendingNote.style.color = "#059669";
+            }
+        } catch {}
+    }
+    loadWeeklySpendingProgress();
+
 });

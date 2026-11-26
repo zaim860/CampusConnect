@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const transactionList = document.getElementById("transactionList");
 
   let activeType = "all";
+  let currentItems = []; // what is currently shown (after tab / search / time filters)
 
   async function getMemberId() {
     if (window.loggedInMemberId) return window.loggedInMemberId;
@@ -92,6 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await fetch(`/api/expenses?${params.toString()}`);
       const data = await res.json();
       const items = data.expenses || [];
+      currentItems = items;
 
       recordCountBadge.textContent = `${items.length} transaction${items.length === 1 ? "" : "s"}`;
 
@@ -223,6 +225,23 @@ document.addEventListener("DOMContentLoaded", () => {
       tab.classList.add("active");
       activeType = tab.getAttribute("data-type") || "all";
       loadTransactions();
+    });
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", (e) => {
+    const typeMap = { TOP_UP: "topup", WITHDRAWAL: "withdrawal", REFUND: "refund" };
+    ExportStatement.open({
+      transactions: currentItems.map((i) => ({
+        type: typeMap[i.trsc_type] || "expense",
+        label: i.trsc_type === "PURCHASE" ? "Order Purchase" : undefined,
+        amount: i.amount,
+        description: i.description,
+        created_at: i.date_of_trsc,
+        reference: i.stripe_reference_id,
+      })),
+      showPeriod: false,
+      note: "Exports what is currently shown (your tab, search and time filters)",
+      opener: e.currentTarget,
     });
   });
 

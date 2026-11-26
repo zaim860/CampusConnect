@@ -105,10 +105,11 @@
 
 .topup-btn {
     padding: 10px 16px;
+    border: 0;
     border-radius: 8px;
     background-color: var(--white);
     color: var(--primary-blue);
-    text-decoration: none;
+    cursor: pointer;
     font-size: 14px;
     font-weight: bold;
 }

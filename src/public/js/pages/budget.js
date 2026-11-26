@@ -113,18 +113,91 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    async function loadBudgetGoal() {
+        const goalValueEl = document.getElementById("goalBudgetValue");
+        const progressFill = document.getElementById("goalProgressFill");
+        const statusNote = document.getElementById("goalStatusNote");
+        const editBtn = document.getElementById("editBudgetBtn");
+
+        if (!goalValueEl || !progressFill) return;
+
+        try {
+            const res = await fetch("/wallet/budget-goal");
+            if (!res.ok) return;
+
+            const data = await res.json();
+            goalValueEl.textContent = `$${data.weeklyBudget.toFixed(2)}`;
+
+            const clamped = Math.min(100, Math.max(0, data.percentage));
+            progressFill.style.width = `${clamped}%`;
+
+            if (data.status === "exceeded") {
+                progressFill.style.backgroundColor = "#dc2626";
+                statusNote.textContent = `Over limit by $${(data.spentThisWeek - data.weeklyBudget).toFixed(2)}`;
+                statusNote.style.color = "#dc2626";
+            } else if (data.status === "warning") {
+                progressFill.style.backgroundColor = "#f59e0b";
+                statusNote.textContent = `${data.percentage}% spent • $${data.remaining.toFixed(2)} remaining`;
+                statusNote.style.color = "#b45309";
+            } else {
+                progressFill.style.backgroundColor = "#10b981";
+                statusNote.textContent = `On track • $${data.remaining.toFixed(2)} remaining`;
+                statusNote.style.color = "#059669";
+            }
+        } catch {}
+
+        if (editBtn && !editBtn.dataset.bound) {
+            editBtn.dataset.bound = "true";
+            editBtn.addEventListener("click", async () => {
+                const current = parseFloat(goalValueEl.textContent.replace("$", "")) || 100;
+                const input = prompt("Enter your new weekly budget limit ($):", String(current));
+                if (!input) return;
+
+                const num = parseFloat(input);
+                if (isNaN(num) || num < 1 || num > 5000) {
+                    alert("Please enter a valid amount between $1.00 and $5,000.00");
+                    return;
+                }
+
+                const updateRes = await fetch("/wallet/budget-goal", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ weeklyBudget: num }),
+                });
+
+                if (updateRes.ok) {
+                    loadBudgetGoal();
+                } else {
+                    const errData = await updateRes.json().catch(() => ({}));
+                    alert(errData.error || "Failed to update weekly budget.");
+                }
+            });
+        }
+    }
+    // =========================
+    // EXPORT STATEMENT (shared popup: js/components/exportStatement.js)
+    // =========================
+    let allTransactions = [];
+    document.getElementById("exportBtn").addEventListener("click", e => {
+        e.preventDefault();
+        ExportStatement.open({ transactions: allTransactions, showPeriod: true, opener: e.currentTarget });
+    });
+
     // =========================
     // INIT (via security code gate)
     // =========================
     window.protectBudget(data => {
-        balance = Number(data.balance) || 0;
-        balanceSub.textContent = balance === 0
-            ? "Your wallet is empty. Top up to start ordering."
-            : "Ready to spend at campus stalls.";
-        const transactions = Array.isArray(data.transactions) ? [...data.transactions] : [];
-        transactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        renderBalance();
-        renderRecent(transactions);
-        renderWeek(transactions);
-    });
+    balance = Number(data.balance) || 0;
+    balanceSub.textContent = balance === 0
+        ? "Your wallet is empty. Top up to start ordering." : "Ready to spend at campus stalls.";
+    const transactions = Array.isArray(data.transactions)
+        ? [...data.transactions] : [];
+    transactions.sort((a, b) =>
+        new Date(b.created_at) - new Date(a.created_at));
+    allTransactions = transactions;
+    renderBalance();
+    renderRecent(transactions);
+    renderWeek(transactions);
+    loadBudgetGoal();
+});
 });

@@ -7,29 +7,79 @@ const {
   getTransactionsByMemberId,
   topUpWallet,
   withdrawFromWallet,
+  getBudgetGoalByMemberId,
+  updateWeeklyBudget,
 } = require('../models/Wallet.model');
+const { grantWalletAccess, requirePasscode } = require('../controllers/securityCode.controller');
 
 // Initialize Stripe client
 const stripeKey = process.env.STRIPE_SECRET_KEY || '';
 const stripe = stripeKey ? require('stripe')(stripeKey) : null;
 const CURRENCY = (process.env.CURRENCY || 'sgd').toLowerCase();
+const authorizeTopUp = requirePasscode({ walletAction: 'topup' });
+const authorizeWithdrawal = requirePasscode({ walletAction: 'withdraw' });
 
 /**
  * Helper to resolve the authenticated member ID.
  */
 function resolveMemberId(req) {
-  return Number(req.session.memberId);
+  if (req.session && req.session.memberId) return Number(req.session.memberId);
+  if (req.session && req.session.member_id) return Number(req.session.member_id);
+  if (req.user && req.user.member_id) return Number(req.user.member_id);
+  if (req.body && req.body.memberId) return Number(req.body.memberId);
+  if (req.query && req.query.memberId) return Number(req.query.memberId);
+  return null;
 }
 
-/**
- * GET /wallet/config
- * Returns current Stripe configuration status and currency.
- */
 router.get('/config', (req, res) => {
   res.status(200).json({
     isConfigured: Boolean(stripe && !stripeKey.includes('placeholder')),
     currency: CURRENCY.toUpperCase(),
   });
+});
+
+router.get('/budget-goal', async (req, res, next) => {
+  try {
+    const memberId = resolveMemberId(req);
+    if (!memberId) {
+      return res.status(401).json({ error: 'Please log in.' });
+    }
+
+    const goal = await getBudgetGoalByMemberId(memberId);
+    res.status(200).json(goal);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/budget-goal', async (req, res, next) => {
+  try {
+    const memberId = resolveMemberId(req);
+    if (!memberId) {
+      return res.status(401).json({ error: 'Please log in.' });
+    }
+
+    const { weeklyBudget } = req.body;
+    const parsedBudget = parseFloat(weeklyBudget);
+
+    if (isNaN(parsedBudget) || parsedBudget < 1.0) {
+      return res.status(400).json({ error: 'Weekly budget must be at least $1.00' });
+    }
+    if (parsedBudget > 5000.0) {
+      return res.status(400).json({ error: 'Weekly budget cannot exceed $5,000.00' });
+    }
+
+    const updatedWallet = await updateWeeklyBudget(memberId, parsedBudget);
+    const summary = await getBudgetGoalByMemberId(memberId);
+
+    res.status(200).json({
+      success: true,
+      wallet: updatedWallet,
+      summary,
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 /**
@@ -81,11 +131,13 @@ router.get('/:memberId/transactions', async (req, res, next) => {
   }
 });
 
+router.post('/topup/access', requirePasscode(), grantWalletAccess('topup'));
+
 /**
  * POST /wallet/topup/create-session
  * Create a Stripe Checkout session with custom price range.
  */
-router.post('/topup/create-session', async (req, res, next) => {
+router.post('/topup/create-session', authorizeTopUp, async (req, res, next) => {
   try {
     if (!stripe) {
       return res.status(500).json({
@@ -204,12 +256,14 @@ router.get('/topup/verify', async (req, res, next) => {
   }
 });
 
+router.post('/withdraw/access', requirePasscode(), grantWalletAccess('withdraw'));
+
 /**
  * POST /wallet/withdraw
  * Withdraws money by issuing a Stripe Refund to the student's test card,
  * and deduct balance in PostgreSQL.
  */
-router.post('/withdraw', async (req, res, next) => {
+router.post('/withdraw', authorizeWithdrawal, async (req, res, next) => {
   try {
     if (!stripe) {
       return res.status(500).json({

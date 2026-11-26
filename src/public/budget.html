@@ -61,10 +61,10 @@
             <span class="action-title">Expenses</span>
             <span class="action-desc">See every record</span>
           </a>
-          <a class="action" href="/foodStalls.html">
-            <span class="action-icon teal"><i class="fa-solid fa-store"></i></span>
-            <span class="action-title">ntg yet</span>
-            <span class="action-desc">ntg yet</span>
+          <a class="action" href="#" id="exportBtn" role="button" aria-haspopup="dialog">
+            <span class="action-icon teal"><i class="fa-solid fa-file-arrow-down"></i></span>
+            <span class="action-title">Export Statement</span>
+            <span class="action-desc">Download spending history</span>
           </a>
         </section>
 
@@ -81,6 +81,21 @@
               <div><p class="stat-value" id="weekAvg">$0.00</p><p class="stat-label">Daily average</p></div>
             </div>
             <div class="week-chart" id="weekChart" role="img" aria-label="Daily spending for the past 7 days"></div>
+            <div class="budget-goal-widget" style="margin-top: 16px; padding: 14px; background: #f8fafc; border: 1px solid var(--light-blue); border-radius: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div>
+                  <span style="font-size: 13px; color: var(--dark-grey);">Weekly Spending Cap:</span>
+                  <strong id="goalBudgetValue" style="font-size: 15px; color: var(--deep-navy); margin-left: 6px;">$100.00</strong>
+                </div>
+                <button id="editBudgetBtn" style="background: none; border: 1px solid var(--primary-blue); color: var(--primary-blue); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                  <i class="fa-solid fa-pen"></i> Edit Limit
+                </button>
+              </div>
+              <div style="height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-bottom: 6px;">
+                <div id="goalProgressFill" style="height: 100%; width: 0%; background: #10b981; transition: width 0.3s ease;"></div>
+              </div>
+              <p id="goalStatusNote" style="font-size: 12px; font-weight: 600; margin: 0;"></p>
+            </div>
           </section>
 
           <!-- RECENT ACTIVITY -->
@@ -95,7 +110,9 @@
       </div>
     </main>
 
+    
     <script src="./js/components/navbar.js"></script>
+    <script src="./js/components/exportStatement.js"></script>
     <script src="./js/pages/securityCode.js"></script>
     <script src="./js/pages/budget.js"></script>
   </body>

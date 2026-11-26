@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="./css/hero.css" />
     <!-- Page-specific styles -->
     <link rel="stylesheet" href="./css/pages/index.css" />
+    <link rel="stylesheet" href="/css/pages/securityCode.css" />
+    <script src="/js/components/paymentPasscode.js" defer></script>
   </head>
   <body>
     <!-- Sidebar is injected here by navbar.js -->
@@ -58,11 +60,11 @@
           <aside class="wallet" aria-label="Wallet balance">
             <p class="wallet-label">Wallet balance</p>
             <p class="wallet-amount" id="walletAmount">$0.00</p>
-            <div class="wallet-actions">
-              <a href="/topup.html" class="wallet-btn primary"><i class="fa-solid fa-plus"></i> Top up</a>
-              <a href="/withdraw.html" class="wallet-btn"><i class="fa-solid fa-arrow-down"></i> Withdraw</a>
-              <a href="/budget.html" class="wallet-btn"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
-            </div>
+              <div class="wallet-actions">
+                <button type="button" class="wallet-btn primary" data-wallet-action="topup" aria-haspopup="dialog"><i class="fa-solid fa-plus"></i> Top up</button>
+                <button type="button" class="wallet-btn" data-wallet-action="withdraw" aria-haspopup="dialog"><i class="fa-solid fa-arrow-down"></i> Withdraw</button>
+                <a href="/expenses.html" class="wallet-btn"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+              </div>
           </aside>
         </section>
 

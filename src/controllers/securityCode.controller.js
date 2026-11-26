@@ -3,6 +3,7 @@ const securityCodeModel = require('../models/securityCode.model');
 
 const maxAttempts = 5;
 const retryWindow = 5 * 60 * 1000;
+const walletAccessDuration = 10 * 60 * 1000;
 const attemptsByMember = new Map();
 
 function getAttemptWindow(memberId) {
@@ -15,18 +16,33 @@ function getAttemptWindow(memberId) {
   return attemptWindow;
 }
 
-async function getBudgetAccess(req, res) {
-  res.set('Cache-Control', 'no-store');
-  const memberId = req.session?.memberId;
-  if (!memberId) return res.status(401).json({ error: 'Please log in.' });
+function requirePasscode({ required = false, walletAction } = {}) {
+  return async (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    const memberId = req.session?.memberId;
+    if (!memberId) return res.status(401).json({ error: 'Please log in.' });
 
-  const member = await securityCodeModel.getMemberPasscode(memberId);
-  if (!member) return res.status(401).json({ error: 'Please log in.' });
+    const member = await securityCodeModel.getMemberPasscode(memberId);
+    if (!member) return res.status(401).json({ error: 'Please log in.' });
 
-  const passcodeHash = member.payment_passcode_hash;
-  if (passcodeHash) {
+    const passcodeHash = member.payment_passcode_hash;
+    res.locals.paymentPasscodeHash = passcodeHash;
+    if (!passcodeHash) {
+      if (!required) return next();
+      return res.status(403).json({
+        code: 'PASSCODE_SETUP_REQUIRED',
+        error: 'Set a six-digit payment passcode in Settings to continue.',
+      });
+    }
+
     const passcode = req.body?.passcode;
-    if (passcode === undefined) return res.status(403).json({ code: 'PASSCODE_REQUIRED' });
+    if (passcode === undefined) {
+      const access = walletAction && req.session.walletPasscodeAccess?.[walletAction];
+      if (access?.hash === passcodeHash && access.expiresAt > Date.now()) {
+        return next();
+      }
+      return res.status(403).json({ code: 'PASSCODE_REQUIRED' });
+    }
     if (
       !req.is('application/json') ||
       typeof passcode !== 'string' ||
@@ -50,13 +66,33 @@ async function getBudgetAccess(req, res) {
       clearTimeout(attemptWindow.timer);
       attemptsByMember.delete(memberId);
     }
-  }
+    next();
+  };
+}
 
-  const budget = await securityCodeModel.getBudgetData(memberId, passcodeHash);
+function grantWalletAccess(walletAction) {
+  return (req, res) => {
+    const hash = res.locals.paymentPasscodeHash;
+    if (!hash) return res.json({ verified: false });
+
+    req.session.walletPasscodeAccess ??= {};
+    req.session.walletPasscodeAccess[walletAction] = {
+      hash,
+      expiresAt: Date.now() + walletAccessDuration,
+    };
+    res.json({ verified: true });
+  };
+}
+
+async function getBudgetAccess(req, res) {
+  const budget = await securityCodeModel.getBudgetData(
+    req.session.memberId,
+    res.locals.paymentPasscodeHash,
+  );
   if (!budget) {
     return res.status(409).json({ error: 'Your account settings changed. Reload Budget Tracker.' });
   }
   return res.json(budget);
 }
 
-module.exports = { getBudgetAccess };
+module.exports = { requirePasscode, grantWalletAccess, getBudgetAccess };
