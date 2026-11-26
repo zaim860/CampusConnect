@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="./css/base.css" />
     <link rel="stylesheet" href="./css/hero.css" />
     <link rel="stylesheet" href="./css/pages/withdraw.css" />
-    <link rel="stylesheet" href="/css/pages/securityCode.css" />
   </head>
   <body>
     <!-- Sidebar is injected here by navbar.js -->
@@ -146,13 +145,11 @@
     </main>
 
     <script src="./js/components/navbar.js"></script>
-    <script src="/js/components/paymentPasscode.js"></script>
     <script>
       let currentBalance = 0.00;
       let activeCurrency = 'SGD';
       let hasStripeDeposit = false;
       let maxRefundable = 0.00;
-      let submitting = false;
 
       const withdrawInput = document.getElementById('withdrawAmountInput');
       const presetBtns = document.querySelectorAll('.preset-btn:not(#maxBtn)');
@@ -192,9 +189,7 @@
         const withdrawAmt = parseFloat(withdrawInput.value) || 0;
         const projected = Math.max(0, currentBalance - withdrawAmt);
         projectedBalanceEl.textContent = projected.toFixed(2);
-        if (!submitting) {
-          btnText.textContent = `Confirm Withdrawal ($${withdrawAmt.toFixed(2)} ${activeCurrency})`;
-        }
+        btnText.textContent = `Confirm Withdrawal ($${withdrawAmt.toFixed(2)} ${activeCurrency})`;
 
         // Validate limits
         if (withdrawAmt > currentBalance) {
@@ -207,7 +202,7 @@
           submitBtn.disabled = true;
         } else {
           errorAlert.style.display = 'none';
-          submitBtn.disabled = submitting;
+          submitBtn.disabled = false;
         }
       }
 
@@ -282,7 +277,6 @@
       // Submit Withdrawal
       document.getElementById('withdrawForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (submitting) return;
         const amount = parseFloat(withdrawInput.value);
 
         if (isNaN(amount) || amount < 1.0) {
@@ -294,52 +288,45 @@
           return;
         }
 
-        const withdrawal = {
-          amount,
-          description: document.getElementById('withdrawReason').value.trim(),
-        };
-        const submitWithdrawal = (passcode) =>
-          window.paymentPasscode.request('/wallet/withdraw', { ...withdrawal, passcode });
+        const memberId = await getAuthenticatedMemberId();
+        if (!memberId) return;
+        const description = document.getElementById('withdrawReason').value.trim();
 
-        submitting = true;
         submitBtn.disabled = true;
         btnText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing Refund via Stripe...';
 
-        let result;
-        let failure;
         try {
-          result = await submitWithdrawal();
-        } catch (error) {
-          if (error.code === 'PASSCODE_REQUIRED') {
-            result = await window.paymentPasscode.prompt({
-              title: 'Verify withdrawal',
-              actionLabel: 'Confirm Withdrawal',
-              submit: submitWithdrawal,
-            });
+          const res = await fetch('/wallet/withdraw', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount, memberId, description }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            sessionStorage.setItem('last_withdrawal', JSON.stringify({
+              amount: data.amount,
+              currency: data.currency,
+              newBalance: data.wallet.wallet_balance,
+              refundId: data.refundId || 'N/A',
+              date: new Date().toLocaleString(),
+            }));
+
+            window.location.href = '/withdraw-success.html';
           } else {
-            failure = error.message;
+            errorAlert.style.display = 'flex';
+            errorAlert.textContent = data.error || 'Failed to process withdrawal.';
+            submitBtn.disabled = false;
+            updateProjection();
           }
-        }
-
-        if (result?.success) {
-          sessionStorage.setItem('last_withdrawal', JSON.stringify({
-            amount: result.amount,
-            currency: result.currency,
-            newBalance: result.wallet.wallet_balance,
-            refundId: result.refundId || 'N/A',
-            date: new Date().toLocaleString(),
-          }));
-          window.location.assign('/withdraw-success.html');
-          return;
-        }
-
-        submitting = false;
-        updateProjection();
-        if (failure) {
+        } catch (err) {
+          console.error(err);
           errorAlert.style.display = 'flex';
-          errorAlert.textContent = failure;
+          errorAlert.textContent = 'Network or server error connecting to payment gateway.';
+          submitBtn.disabled = false;
+          updateProjection();
         }
-        submitBtn.focus();
       });
     </script>
   </body>

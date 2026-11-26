@@ -54,9 +54,6 @@ async function loadCheckoutData() {
         updateTotals();
     } catch (error) {
         console.error('Error loading checkout:', error);
-        const errorEl = document.getElementById('checkout-error');
-        errorEl.textContent = 'Unable to load your checkout. Reload the page to try again.';
-        errorEl.hidden = false;
     }
 }
 
@@ -172,29 +169,46 @@ function updateTotals() {
         placeOrderBtn.disabled = true;
     } else {
         walletStatus.textContent = `Remaining balance after order: $${(walletBalance - finalTotal).toFixed(2)}`;
-        placeOrderBtn.disabled = checkoutItems.length === 0;
+        placeOrderBtn.disabled = false;
     }
 }
 
 async function placeOrder() {
     const btn = document.getElementById('place-order-btn');
+    const errorEl = document.getElementById('checkout-error');
+    errorEl.hidden = true;
     btn.disabled = true;
-    const order = {
-        cartItemIds: checkoutItems.map(item => item.cartItemId),
-        voucherCode: appliedVoucher,
-        pickupTime: document.getElementById('pickup-time-select').value
-    };
-    const result = await window.paymentPasscode.prompt({
-        title: 'Verify checkout',
-        actionLabel: 'Place Order',
-        submit: (passcode) => window.paymentPasscode.request('/api/cart/checkout', { ...order, passcode })
-    });
-    if (!result) {
-        btn.disabled = false;
-        btn.focus();
-        return;
-    }
+    btn.textContent = 'Placing Order...';
 
-    sessionStorage.removeItem('checkoutItemIds');
-    window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
+    try {
+        const response = await fetch('/api/cart/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                cartItemIds: checkoutItems.map(i => i.cartItemId),
+                voucherCode: appliedVoucher,
+                pickupTime: document.getElementById('pickup-time-select').value
+            })
+        });
+
+        if (response.status === 401) {
+            window.location.assign('/login.html');
+            return;
+        }
+
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || 'Checkout failed.');
+        }
+
+        sessionStorage.removeItem('checkoutItemIds');
+
+        // Go straight to the new order's summary page
+        window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
+    } catch (error) {
+        errorEl.textContent = error.message;
+        errorEl.hidden = false;
+        btn.disabled = false;
+        btn.textContent = 'Place Order';
+    }
 }

@@ -10,14 +10,11 @@ const {
   getBudgetGoalByMemberId,
   updateWeeklyBudget,
 } = require('../models/Wallet.model');
-const { grantWalletAccess, requirePasscode } = require('../controllers/securityCode.controller');
 
 // Initialize Stripe client
 const stripeKey = process.env.STRIPE_SECRET_KEY || '';
 const stripe = stripeKey ? require('stripe')(stripeKey) : null;
 const CURRENCY = (process.env.CURRENCY || 'sgd').toLowerCase();
-const authorizeTopUp = requirePasscode({ walletAction: 'topup' });
-const authorizeWithdrawal = requirePasscode({ walletAction: 'withdraw' });
 
 /**
  * Helper to resolve the authenticated member ID.
@@ -131,13 +128,11 @@ router.get('/:memberId/transactions', async (req, res, next) => {
   }
 });
 
-router.post('/topup/access', requirePasscode(), grantWalletAccess('topup'));
-
 /**
  * POST /wallet/topup/create-session
  * Create a Stripe Checkout session with custom price range.
  */
-router.post('/topup/create-session', authorizeTopUp, async (req, res, next) => {
+router.post('/topup/create-session', async (req, res, next) => {
   try {
     if (!stripe) {
       return res.status(500).json({
@@ -256,14 +251,12 @@ router.get('/topup/verify', async (req, res, next) => {
   }
 });
 
-router.post('/withdraw/access', requirePasscode(), grantWalletAccess('withdraw'));
-
 /**
  * POST /wallet/withdraw
  * Withdraws money by issuing a Stripe Refund to the student's test card,
  * and deduct balance in PostgreSQL.
  */
-router.post('/withdraw', authorizeWithdrawal, async (req, res, next) => {
+router.post('/withdraw', async (req, res, next) => {
   try {
     if (!stripe) {
       return res.status(500).json({
