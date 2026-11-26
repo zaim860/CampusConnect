@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusConnect | My Feedback</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/pages/foodMenu.css">
+    <link rel="stylesheet" href="css/pages/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+
+<main class="main-content">
+    <div class="profile-hero" style="padding-bottom: 30px;">
+        <div class="hero-top-bar" style="margin-bottom: 0;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="icon-btn" onclick="toggleSidebar()" style="font-size: 24px; padding-right: 10px;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2>My Feedback</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 8px;">
+                <a href="profile.html" aria-label="Back to Profile" style="color: inherit; text-decoration: none; font-size: 22px;">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <h1 style="margin: 0;">My Reviews</h1>
+            </div>
+            <p>View, edit, or delete the feedback you have submitted for food stalls.</p>
+        </div>
+
+        <!-- Edit Form (hidden until user clicks Edit) -->
+        <form class="feedback-form" id="editFeedbackForm" style="display: none;">
+            <h3 id="editStallTitle">Edit Review</h3>
+            <div class="star-picker" id="starPicker">
+                <button type="button" class="star-btn" data-value="1"><i class="fa-regular fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="2"><i class="fa-regular fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="3"><i class="fa-regular fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="4"><i class="fa-regular fa-star"></i></button>
+                <button type="button" class="star-btn" data-value="5"><i class="fa-regular fa-star"></i></button>
+                <span class="star-picker-label" id="starPickerLabel">Select a rating</span>
+            </div>
+            <textarea id="editComment" rows="3" maxlength="500" required></textarea>
+            <p class="feedback-status" id="editStatus"></p>
+            <div class="feedback-form-actions">
+                <button type="submit" class="feedback-submit-btn" id="saveEditBtn">
+                    <i class="fa-solid fa-check"></i> Save Changes
+                </button>
+                <button type="button" class="feedback-cancel-btn" id="cancelEditBtn">Cancel</button>
+            </div>
+        </form>
+
+        <div class="feedback-list" id="myFeedbackList">
+            <p class="loading-text">Loading your reviews...</p>
+        </div>
+    </div>
+</main>
+
+<script src="js/components/navbar.js"></script>
+<script src="js/pages/myFeedback.js"></script>
+</body>
+</html>

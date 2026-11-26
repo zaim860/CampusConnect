@@ -46,12 +46,22 @@
                     </div>
                 </div>
 
-                <div class="wallet-section">
-                    <div>
-                        <span>Wallet Balance</span>
-                        <h2 id="walletBalance">$-.--</h2>
+                <div style="display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap;">
+                    <a href="/myFeedback.html" class="wallet-section" style="text-decoration: none; color: inherit; cursor: pointer; gap: 12px;">
+                        <div>
+                            <span>Stall Reviews</span>
+                            <h2 style="font-size: 18px; margin-top: 2px;">My Feedback</h2>
+                        </div>
+                        <i class="fa-solid fa-star" style="color: #FACC15; font-size: 20px;"></i>
+                    </a>
+
+                    <div class="wallet-section">
+                        <div>
+                            <span>Wallet Balance</span>
+                            <h2 id="walletBalance">$-.--</h2>
+                        </div>
+                        <button type="button" class="topup-btn" data-wallet-action="topup" aria-haspopup="dialog"><i class="fa-solid fa-plus"></i> Top Up</button>
                     </div>
-                    <button type="button" class="topup-btn" data-wallet-action="topup" aria-haspopup="dialog"><i class="fa-solid fa-plus"></i> Top Up</button>
                 </div>
             </div>
         </div>
@@ -60,6 +70,10 @@
         <div class="card my-orders-card">
             <div class="card-header">
                 <h3>My Purchases</h3>
+                <a href="/favourites.html" class="favourites-link">
+                    <i class="fa-solid fa-heart"></i> My Favourites
+                    <i class="fa-solid fa-chevron-right"></i>
+                </a>
             </div>
 
             <!-- PURCHASE STATUS TABS -->

@@ -31,6 +31,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+    function renderStarsHtml(rating) {
+
+        let html = '';
+
+        for (let i = 1; i <= 5; i++) {
+            html += i <= Math.round(rating)
+                ? '<i class="fa-solid fa-star"></i>'
+                : '<i class="fa-regular fa-star"></i>';
+        }
+
+        return html;
+
+    }
+
 
     // Render Food Court
 
@@ -209,6 +223,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? stall.closing_time.substring(0, 5)
                 : 'N/A';
 
+            const totalReviews = Number(stall.total_reviews) || 0;
+            const avgRating = Number(stall.average_rating) || 0;
+
             stallCard.innerHTML = `
 
                 <img
@@ -219,6 +236,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="stall-details">
 
                     <h3>${stall.stall_name}</h3>
+
+                    <div class="stall-rating">
+                        <span class="stall-stars">${renderStarsHtml(avgRating)}</span>
+                        <span class="stall-rating-text">
+                            ${totalReviews > 0
+                                ? `${avgRating.toFixed(1)} (${totalReviews})`
+                                : 'No reviews yet'}
+                        </span>
+                    </div>
 
                     <p class="stall-description">
                         ${stall.stall_description || 'No description available.'}

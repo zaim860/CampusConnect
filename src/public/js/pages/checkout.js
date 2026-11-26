@@ -51,7 +51,15 @@ async function loadCheckoutData() {
 
         renderStallLocations();
         renderOrderItems();
-        updateTotals();
+
+        // Auto-apply promo code carried over from cart.html
+        const savedPromo = sessionStorage.getItem('appliedPromoCode');
+        if (savedPromo) {
+            document.getElementById('voucher-input').value = savedPromo;
+            applyVoucher();
+        } else {
+            updateTotals();
+        }
     } catch (error) {
         console.error('Error loading checkout:', error);
         const errorEl = document.getElementById('checkout-error');
@@ -179,16 +187,19 @@ function updateTotals() {
 async function placeOrder() {
     const btn = document.getElementById('place-order-btn');
     btn.disabled = true;
+
     const order = {
         cartItemIds: checkoutItems.map(item => item.cartItemId),
         voucherCode: appliedVoucher,
         pickupTime: document.getElementById('pickup-time-select').value
     };
+
     const result = await window.paymentPasscode.prompt({
         title: 'Verify checkout',
         actionLabel: 'Place Order',
         submit: (passcode) => window.paymentPasscode.request('/api/cart/checkout', { ...order, passcode })
     });
+
     if (!result) {
         btn.disabled = false;
         btn.focus();
@@ -196,5 +207,6 @@ async function placeOrder() {
     }
 
     sessionStorage.removeItem('checkoutItemIds');
+    sessionStorage.removeItem('appliedPromoCode');
     window.location.assign(`/orderSummary.html?orderId=${result.orderId}`);
 }

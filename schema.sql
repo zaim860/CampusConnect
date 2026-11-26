@@ -1,4 +1,6 @@
 -- 1. Safely drop existing tables using CASCADE
+DROP TABLE IF EXISTS favourite_food CASCADE;
+DROP TABLE IF EXISTS stall_feedback CASCADE;
 DROP TABLE IF EXISTS transaction CASCADE;
 DROP TABLE IF EXISTS sale_order_item CASCADE;
 DROP TABLE IF EXISTS sale_order CASCADE;
@@ -34,7 +36,7 @@ CREATE TABLE member (
     member_id SERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,
-    stripe_customer_id VARCHAR(255) UNIQUE, 
+    stripe_customer_id VARCHAR(255) UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     phone_number VARCHAR(16),
     payment_passcode_hash VARCHAR(255),
@@ -51,7 +53,7 @@ CREATE TABLE wallet (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE food_court(
+CREATE TABLE food_court (
     food_court_id SERIAL PRIMARY KEY,
     food_court_name VARCHAR(3) NOT NULL
 );
@@ -82,6 +84,16 @@ CREATE TABLE food_item (
     is_available BOOLEAN DEFAULT TRUE
 );
 
+CREATE TABLE stall_feedback (
+    feedback_id SERIAL PRIMARY KEY,
+    stall_id INT NOT NULL REFERENCES stall(stall_id) ON DELETE CASCADE,
+    member_id INT NOT NULL REFERENCES member(member_id) ON DELETE CASCADE,
+    rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE cart (
     cart_id SERIAL PRIMARY KEY,
     member_id INT NOT NULL UNIQUE REFERENCES member(member_id) ON DELETE CASCADE,
@@ -96,12 +108,22 @@ CREATE TABLE cart_item (
     remarks VARCHAR(255)
 );
 
+CREATE TABLE favourite_food (
+    favourite_id SERIAL PRIMARY KEY,
+    member_id INT NOT NULL REFERENCES member(member_id) ON DELETE CASCADE,
+    food_id INT NOT NULL REFERENCES food_item(food_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (member_id, food_id)
+);
+
 CREATE TABLE sale_order (
     order_id SERIAL PRIMARY KEY,
     member_id INT NOT NULL REFERENCES member(member_id),
     order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     total_amount DECIMAL(10, 2) NOT NULL,
-    status VARCHAR(20) DEFAULT 'PREPARING' CHECK (status IN ('PREPARING', 'COMPLETED', 'CANCELLED', 'REFUND'))
+    status VARCHAR(20) DEFAULT 'PREPARING' CHECK (status IN ('PREPARING', 'COMPLETED', 'CANCELLED', 'REFUND')),
+    refund_remark TEXT,
+    refund_photo TEXT
 );
 
 CREATE TABLE sale_order_item (
@@ -118,9 +140,9 @@ CREATE TABLE sale_order_item (
 CREATE TABLE transaction (
     trsc_id SERIAL PRIMARY KEY,
     wallet_id INT NOT NULL REFERENCES wallet(wallet_id),
-    order_id INT NULL REFERENCES sale_order(order_id), 
+    order_id INT NULL REFERENCES sale_order(order_id),
     expense_category_id INT NULL REFERENCES expense_category(expense_category_id),
-    stripe_reference_id VARCHAR(255) NULL UNIQUE, 
+    stripe_reference_id VARCHAR(255) NULL UNIQUE,
     trsc_type VARCHAR(20) NOT NULL CHECK (trsc_type IN ('TOP_UP', 'WITHDRAWAL', 'PURCHASE', 'REFUND', 'EXPENSE')),
     trsc_amt DECIMAL(10, 2) NOT NULL,
     description TEXT,

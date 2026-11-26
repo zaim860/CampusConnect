@@ -244,7 +244,29 @@ body {
 .stall-details h3 {
     font-size: 18px;
     color: #16324F;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+}
+
+/* =========================
+   STALL RATING
+========================= */
+
+.stall-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.stall-stars {
+    color: #F59E0B;
+    font-size: 13px;
+}
+
+.stall-rating-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748B;
 }
 
 .stall-description {

@@ -1,4 +1,7 @@
 let newlyAddedIds = []; // Tracks items that were just added so they auto-select
+let appliedPromoCode = null;
+const VALID_PROMO_CODE = 'FAS20';
+const PROMO_DISCOUNT_RATE = 0.20;
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchCartData();
@@ -6,7 +9,42 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.item-checkbox').forEach(box => box.checked = this.checked);
         updateDynamicSummary();
     });
+
+    const promoInput = document.getElementById('promo-input');
+    if (promoInput) {
+        promoInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyPromoCode();
+            }
+        });
+    }
 });
+
+function applyPromoCode() {
+    const input = document.getElementById('promo-input');
+    const messageEl = document.getElementById('promo-message');
+    const code = input.value.trim().toUpperCase();
+
+    if (!code) {
+        appliedPromoCode = null;
+        messageEl.textContent = '';
+        updateDynamicSummary();
+        return;
+    }
+
+    if (code === VALID_PROMO_CODE) {
+        appliedPromoCode = VALID_PROMO_CODE;
+        messageEl.style.color = '#15803D';
+        messageEl.textContent = 'FAS20 applied! 20% discount active.';
+    } else {
+        appliedPromoCode = null;
+        messageEl.style.color = '#DC2626';
+        messageEl.textContent = 'Invalid promo code.';
+    }
+
+    updateDynamicSummary();
+}
 
 async function fetchCartData() {
     try {
@@ -99,13 +137,28 @@ function renderSuggestions(snacks) {
 }
 
 function updateDynamicSummary() {
-    let qty = 0, total = 0;
+    let qty = 0, subtotal = 0;
     document.querySelectorAll('.item-checkbox:checked').forEach(box => {
         qty += parseInt(box.getAttribute('data-qty'));
-        total += parseFloat(box.getAttribute('data-subtotal'));
+        subtotal += parseFloat(box.getAttribute('data-subtotal'));
     });
+
+    const discountRow = document.getElementById('discount-row');
+    const discountAmountEl = document.getElementById('discount-amount');
+
+    let discount = 0;
+    if (appliedPromoCode === VALID_PROMO_CODE && subtotal > 0) {
+        discount = subtotal * PROMO_DISCOUNT_RATE;
+        if (discountRow) discountRow.style.display = 'flex';
+        if (discountAmountEl) discountAmountEl.textContent = discount.toFixed(2);
+    } else {
+        if (discountRow) discountRow.style.display = 'none';
+    }
+
+    const finalTotal = Math.max(0, subtotal - discount);
+
     document.getElementById('total-quantity').textContent = qty;
-    document.getElementById('total-price').textContent = total.toFixed(2);
+    document.getElementById('total-price').textContent = finalTotal.toFixed(2);
     
     // Sync master select-all checkbox when individuals are clicked
     const itemsExist = document.querySelectorAll('.item-checkbox').length > 0;
@@ -139,6 +192,11 @@ function proceedToCheckout() {
     }
 
     sessionStorage.setItem('checkoutItemIds', JSON.stringify(selectedIds));
+    if (appliedPromoCode) {
+        sessionStorage.setItem('appliedPromoCode', appliedPromoCode);
+    } else {
+        sessionStorage.removeItem('appliedPromoCode');
+    }
     window.location.assign('/checkout.html');
 }
 
