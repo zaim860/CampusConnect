@@ -7,7 +7,9 @@
 
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/pages/profile.css">
+    <link rel="stylesheet" href="/css/pages/securityCode.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/js/components/paymentPasscode.js" defer></script>
 </head>
 <body>
 
@@ -49,7 +51,7 @@
                         <span>Wallet Balance</span>
                         <h2 id="walletBalance">$-.--</h2>
                     </div>
-                    <a href="/topup.html" class="topup-btn"><i class="fa-solid fa-plus"></i> Top Up</a>
+                    <button type="button" class="topup-btn" data-wallet-action="topup" aria-haspopup="dialog"><i class="fa-solid fa-plus"></i> Top Up</button>
                 </div>
             </div>
         </div>

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="./css/base.css" />
     <link rel="stylesheet" href="./css/hero.css" />
     <link rel="stylesheet" href="./css/pages/topup.css" />
+    <link rel="stylesheet" href="/css/pages/securityCode.css" />
   </head>
   <body>
     <!-- Sidebar is injected here by navbar.js -->
@@ -141,6 +142,7 @@
     </main>
 
     <script src="./js/components/navbar.js"></script>
+    <script src="/js/components/paymentPasscode.js"></script>
     <script>
       let currentBalance = 0.00;
       let activeCurrency = 'SGD';
@@ -251,34 +253,39 @@
           return;
         }
 
-        const memberId = await getAuthenticatedMemberId();
-        if (!memberId) return;
-        const description = document.getElementById('topupNote').value.trim();
+        const topUp = {
+          amount,
+          description: document.getElementById('topupNote').value.trim(),
+        };
+        const createCheckout = (passcode) =>
+          window.paymentPasscode.request('/wallet/topup/create-session', { ...topUp, passcode });
 
         submitBtn.disabled = true;
         btnText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Redirecting to Stripe...';
 
+        let checkout;
         try {
-          const res = await fetch('/wallet/topup/create-session', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ amount, memberId, description }),
-          });
-
-          const data = await res.json();
-          if (res.ok && data.url) {
-            window.location.href = data.url;
+          checkout = await createCheckout();
+        } catch (error) {
+          if (error.code === 'PASSCODE_REQUIRED') {
+            checkout = await window.paymentPasscode.prompt({
+              title: 'Verify wallet top-up',
+              actionLabel: 'Continue to Stripe',
+              submit: createCheckout,
+            });
           } else {
-            alert('Error creating checkout: ' + (data.error || 'Server error'));
-            submitBtn.disabled = false;
-            updateProjection();
+            alert(error.message);
           }
-        } catch (err) {
-          console.error(err);
-          alert('Network error connecting to payment gateway.');
-          submitBtn.disabled = false;
-          updateProjection();
         }
+
+        if (checkout) {
+          window.location.assign(checkout.url);
+          return;
+        }
+
+        submitBtn.disabled = false;
+        updateProjection();
+        submitBtn.focus();
       });
     </script>
   </body>
