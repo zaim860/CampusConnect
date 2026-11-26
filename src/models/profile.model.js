@@ -19,6 +19,8 @@ async function getMemberOrdersByStatus(memberId, statuses) {
             o.status, 
             o.total_amount, 
             o.order_date,
+            o.refund_remark,
+            o.refund_photo,
             MAX(t.description) AS transaction_desc,
             json_agg(
                 json_build_object(
@@ -37,7 +39,7 @@ async function getMemberOrdersByStatus(memberId, statuses) {
         JOIN food_court fc ON s.food_court_id = fc.food_court_id
         LEFT JOIN transaction t ON o.order_id = t.order_id AND t.trsc_type = 'PURCHASE'
         WHERE o.member_id = $1 AND o.status = ANY($2::varchar[])
-        GROUP BY o.order_id, o.status, o.total_amount, o.order_date
+        GROUP BY o.order_id, o.status, o.total_amount, o.order_date, o.refund_remark, o.refund_photo
         ORDER BY o.order_date DESC
     `;
     const result = await db.query(query, [memberId, statuses]);

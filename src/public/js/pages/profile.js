@@ -148,8 +148,22 @@ function renderOrdersHTML(tabStatus, filteredOrders) {
             </li>
         `).join('');
 
+        const displayStatus = order.status === 'REFUND' ? 'REFUND PENDING' : order.status;
+
+        const refundHtml = order.status === 'REFUND' && (order.refund_remark || order.refund_photo) ? `
+            <div style="margin-top: 12px; padding: 10px 12px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; font-size: 13px; color: #92400E;">
+                <div><strong>Refund Pending — Remark:</strong> ${order.refund_remark || 'No remark provided'}</div>
+                ${order.refund_photo
+                    ? `<img src="${order.refund_photo}" alt="Refund proof" style="margin-top: 8px; max-width: 160px; max-height: 120px; border-radius: 6px; object-fit: cover; border: 1px solid #FDE68A;">`
+                    : ''}
+            </div>
+        ` : '';
+
         html += `
-            <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div onclick="window.location.href='/orderSummary.html?orderId=${order.order_id}'"
+                 style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s;"
+                 onmouseover="this.style.boxShadow='0 4px 12px rgba(22,50,79,0.12)'"
+                 onmouseout="this.style.boxShadow='0 2px 4px rgba(0,0,0,0.05)'">
                 <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
                     <strong>Order #${order.order_id}</strong>
                     <strong style="color: var(--teal);">$${parseFloat(order.total_amount).toFixed(2)}</strong>
@@ -157,8 +171,10 @@ function renderOrdersHTML(tabStatus, filteredOrders) {
                 <ul style="list-style: none; padding: 0; color: var(--dark-grey); font-size: 14px;">
                     ${itemsHtml}
                 </ul>
-                <div style="margin-top: 10px; font-size: 12px; color: #888;">
-                    Status: ${order.status} | Pickup: <strong>${pickupTime}</strong> | Date: ${new Date(order.order_date).toLocaleDateString()}
+                ${refundHtml}
+                <div style="margin-top: 10px; font-size: 12px; color: #888; display: flex; justify-content: space-between;">
+                    <span>Status: <strong>${displayStatus}</strong> | Pickup: <strong>${pickupTime}</strong> | Date: ${new Date(order.order_date).toLocaleDateString()}</span>
+                    <span style="color: #2563EB; font-weight: 600;">View Summary →</span>
                 </div>
             </div>
         `;
